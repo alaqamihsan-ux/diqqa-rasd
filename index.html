@@ -903,7 +903,7 @@ SV.more='<svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d
 const ico=(k,g,badge)=>`<div class="ic ${g}">${SV[k]}${badge?`<div class="badge">${badge}</div>`:''}</div>`;
 
 /* =================== التخزين والأمان (1.0.3) =================== */
-const VER='1.0.3',FREE='برنامج مجاني لخدمة الفلاح العراقي، ويُمنع بيعه أو المتاجرة به';
+const VER='1.0.4',FREE='برنامج مجاني لخدمة الفلاح العراقي، ويُمنع بيعه أو المتاجرة به';
 const SITE='https://rasd.byteiraq.com/';
 const LOGO='<path class="hx" d="M31 6.5 24 2.5 5.5 13v22L24 45.5 42.5 35V22" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><g class="cu"><path d="M24 15l8 4.5v9L24 33l-8-4.5v-9z" fill="#FF7A1A"/><path d="M16 19.5 24 24l8-4.5M24 24v9" fill="none" stroke="#2E2F34" stroke-width="1.5"/></g>';
 const dql=n=>`<span class="dql" style="width:${n}px;height:${n}px"><svg viewBox="0 0 48 48" role="img" aria-label="شعار دقّة">${LOGO}</svg></span>`;
@@ -920,8 +920,8 @@ function checkDB(d){const D=/^\d{4}-\d\d-\d\d$/,I=/^[\w-]{1,40}$/,date=x=>D.test
  const seen=new Set(),fields=d.fields.map((f,i)=>{if(!f||!I.test(f.id)||seen.has(f.id))throw new Error('حقل غير صالح (رقم '+(i+1)+')');seen.add(f.id);
   if(!Array.isArray(f.pts)||f.pts.length<3||f.pts.some(p=>!Array.isArray(p)||!isFinite(p[0])||!isFinite(p[1])||Math.abs(p[0])>90||Math.abs(p[1])>180))throw new Error('حدود الحقل «'+(f.name||i+1)+'» تالفة');
   const n=k=>f[k]==null||f[k]===''?null:isFinite(+f[k])?+f[k]:null;
-  return{...f,pts:f.pts.map(p=>[+p[0],+p[1]]),name:String(f.name||'حقل'),area:polyArea(f.pts),plant:date(f.plant),harvested:date(f.harvested)||null,ec:n('ec'),ecs:n('ecs'),gw:n('gw'),flow:n('flow'),rot:f.rot&&D.test(f.rot.d)?{d:f.rot.d,every:Math.max(0,Math.round(+f.rot.every||0)),m3:+f.rot.m3>0?+f.rot.m3:null,h:+f.rot.h>0?+f.rot.h:null}:null,fb:(f.fb||[]).filter(x=>x&&I.test(x.id)&&D.test(x.d)).map(x=>({id:x.id,d:x.d,rec:String(x.rec||''),ok:!!x.ok,note:String(x.note||''),by:String(x.by||'')})),ext:n('ext')||0,ldel:(f.ldel||[]).filter(x=>I.test(x)),
-   log:(f.log||[]).filter(x=>x&&I.test(x.id)&&D.test(x.d)&&(x.part===1||x.part===.5||+x.m3>0)).map(x=>({id:x.id,d:x.d,m3:x.part?null:+x.m3,h:+x.h||null,part:x.part||undefined}))}});
+  return{...f,pts:f.pts.map(p=>[+p[0],+p[1]]),name:String(f.name||'حقل'),...(f.kind==='garden'?(()=>{const N=v=>Math.max(0,+v||0),A3=v=>[0,1,2].map(i=>N(v?.[i])),g={palm:A3(f.gd?.palm),citrus:A3(f.gd?.citrus),other:A3(f.gd?.other),lawn:N(f.gd?.lawn)};return{kind:'garden',crop:GCROP,gd:g,area:gArea({gd:g})}})():{kind:undefined,area:polyArea(f.pts)}),tap:n('tap'),tn:n('tn'),ta:[0,1,2].includes(+f.ta)?+f.ta:2,plant:date(f.plant),harvested:date(f.harvested)||null,ec:n('ec'),ecs:n('ecs'),gw:n('gw'),flow:n('flow'),rot:f.rot&&D.test(f.rot.d)?{d:f.rot.d,every:Math.max(0,Math.round(+f.rot.every||0)),m3:+f.rot.m3>0?+f.rot.m3:null,h:+f.rot.h>0?+f.rot.h:null}:null,fb:(f.fb||[]).filter(x=>x&&I.test(x.id)&&D.test(x.d)).map(x=>({id:x.id,d:x.d,rec:String(x.rec||''),ok:!!x.ok,note:String(x.note||''),by:String(x.by||'')})),ext:n('ext')||0,ldel:(f.ldel||[]).filter(x=>I.test(x)),
+   log:(f.log||[]).filter(x=>x&&I.test(x.id)&&D.test(x.d)&&(x.part===1||x.part===.5||+x.m3>0)).map(x=>({id:x.id,d:x.d,m3:x.part?null:+x.m3,h:+x.h||null,part:x.part||undefined,g:/^(palm|citrus|other|lawn)$/.test(x.g)?x.g:undefined}))}});
  const cache={};for(const f of fields){const c=d.cache?.[f.id];if(!c||typeof c!=='object')continue;const L=k=>Array.isArray(c[k])?c[k].filter(x=>x&&D.test(x.d)):undefined;cache[f.id]={...c,w:L('w'),p:L('p'),s2:L('s2'),ls:L('ls'),errs:Array.isArray(c.errs)?c.errs.filter(e=>/^[ryb]$/.test(e?.l)):[]}}
  const st={...DEF_SET};for(const k in DEF_SET)if(d.settings&&d.settings[k]!=null)st[k]=typeof DEF_SET[k]==='number'?(isFinite(+d.settings[k])?+d.settings[k]:DEF_SET[k]):typeof DEF_SET[k]==='boolean'?!!d.settings[k]:String(d.settings[k]);
  return{fields,cache,settings:st,users:Array.isArray(d.users)?d.users.filter(u=>u&&u.u):[],audit:Array.isArray(d.audit)?d.audit.slice(-1000):[],del:d.del&&typeof d.del==='object'?d.del:{}}}
@@ -1014,18 +1014,19 @@ const CROPS={
 'رز':{k:[1.05,1.2,0.9],L:[30,30,60,30],z:.5,p:.2,ece:3},'قطن':{k:[0.35,1.18,0.6],L:[30,50,55,45],z:1,p:.65,ece:7.7},'طماطم':{k:[0.6,1.15,0.8],L:[30,40,45,30],z:.7,p:.4,ece:2.5},
 'خيار':{k:[0.6,1.0,0.75],L:[20,30,40,15],z:.7,p:.5,ece:2.5},'بطاطا':{k:[0.5,1.15,0.75],L:[25,30,45,30],z:.4,p:.35,ece:1.7},'باذنجان':{k:[0.6,1.05,0.9],L:[30,40,40,20],z:.7,p:.45,ece:1.7},
 'خضروات عامة':{k:[0.6,1.05,0.9],L:[25,35,40,20],z:.5,p:.3,ece:1.5},'جت (برسيم)':{fix:0.95,z:1,p:.55,ece:2},'نخيل':{fix:0.95,z:1.5,p:.5,ece:4},'حمضيات':{fix:0.7,z:1,p:.5,ece:1.7},'بستان مختلط':{fix:0.85,z:1,p:.5,ece:1.7},'أرض بور / غير مزروعة':{fallow:1,fix:0}};
+const CROPX={'حديقة منزلية':{fix:.9,z:1,p:.5,ece:1.7}};
 // eff: كفاءة الري · wet: الجزء المبلل من منطقة الجذور · max: أقصى سقية صافية عملية (ملم)
 const IRR={'سيح':{eff:0.6,wet:1,max:90},'مرشات':{eff:0.75,wet:1,max:40},'تنقيط':{eff:0.9,wet:.4,max:40}};
 // الماء المتاح في التربة: ملم لكل متر عمق (وسط مدى FAO-56 جدول 19)
 const SOILS={'رملية':80,'مزيجية':150,'طينية':160};
-const cropOf=f=>({z:.8,p:.5,ece:1.7,...(CROPS[f.crop]||{fix:0.8})});
+const cropOf=f=>({z:.8,p:.5,ece:1.7,...(CROPS[f.crop]||CROPX[f.crop]||{fix:0.8})});
 const soilOf=f=>SOILS[f.soil]||SOILS['مزيجية'];
 const seasonLen=f=>{const c=cropOf(f);return c.L?c.L.reduce((a,b)=>a+b,0)+(f.ext||0):null};
 // حالة الموسم في تاريخ معيّن: active مزروع · fallow بور · done حُصد · over انتهت المدة المحسوبة · pre قبل الزراعة
 function season(f,d){const c=cropOf(f);if(c.fallow)return'fallow';if(f.harvested&&d>=f.harvested)return'done';if(!c.L||!f.plant)return'active';const n=(Date.parse(d)-Date.parse(f.plant))/864e5;return n<0?'pre':n>=seasonLen(f)?'over':'active'}
 function kcFor(f,dateStr){const c=cropOf(f),st=season(f,dateStr);
  if(st!=='active')return{kc:0,stage:{fallow:'أرض غير مزروعة',done:'بعد الحصاد',over:'انتهت مدة المحصول المحسوبة',pre:'قبل الزراعة'}[st],root:0};
- if(!c.L)return{kc:c.fix,stage:'محصول دائم',root:c.z};
+ if(!c.L)return{kc:treeKc(f,c.fix),stage:'محصول دائم',root:c.z*treeRoot(f)};
  if(!f.plant)return{kc:c.k[1],stage:'غير محدد (تاريخ الزراعة مفقود)',root:c.z};
  const d=(Date.parse(dateStr)-Date.parse(f.plant))/864e5,[a,b,m,e]=c.L,[ki,km,ke]=c.k,z0=Math.min(.3,c.z),root=z0+(c.z-z0)*Math.min(1,d/(a+b));
  if(d<a)return{kc:ki,stage:'مرحلة البداية',root};
@@ -1076,7 +1077,7 @@ async function scan(items,fn,lbl,prog){let n=0,fails=0;const r=await pool(items,
 async function fetchS2(f,prog){const feat=geoPoly(f);const items=(await pcSearch('sentinel-2-l2a',feat.geometry,DB.settings.satDays,40)).slice(0,12);
  return scan(items,async it=>{const off=s2Off(it.bl),s=await pcStats('sentinel-2-l2a',it.id,S2X(off),feat);
   if(!s[0]||!s[0].count)return null;const cl=s[3]?.mean??0;if(cl>0.25)return null;
-  return{d:it.d,id:it.id,off,ndvi:s[0].mean,ndmi:s[1]?.mean,ndwi:s[2]?.mean,ndwiMax:s[2]?.max,cloud:cl}},'Sentinel-2',prog)}
+  return{d:it.d,id:it.id,off,ndvi:Math.max(-1,Math.min(1,s[0].mean)),ndmi:s[1]?.mean,ndwi:s[2]?.mean,ndwiMax:s[2]?.max,cloud:cl}},'Sentinel-2',prog)}
 async function fetchLS(f,prog){const feat=geoPoly(f);const items=(await pcSearch('landsat-c2-l2',feat.geometry,Math.max(DB.settings.satDays,180),50,{platform:{in:['landsat-8','landsat-9']}})).slice(0,10);
  return scan(items,async it=>{const s=await pcStats('landsat-c2-l2',it.id,LSE,feat,'&nodata=0');
   if(!s[0]||!s[0].count)return null;const cl=s[1]?.mean??0;if(cl>0.25)return null;return{d:it.d,id:it.id,lst:s[0].mean,lstMax:s[0].max,lstMin:s[0].min,cloud:cl}},'Landsat الحراري',prog)}
@@ -1095,8 +1096,9 @@ async function refreshField(f,prog=()=>{}){
  const lost=(k,e)=>netMsg(e)+(C[k]?.length?' تُعرض آخر بيانات محفوظة.':'');const fresh=(k,h)=>C[k+'T']&&Date.now()-C[k+'T']<h*36e5&&C[k]?.length;
  prog('جلب بيانات الطقس والتربة…');if(fresh('w',3)&&C.wAt===todayStr())ok++;else try{const w=await fetchWeather(lat.toFixed(4),lon.toFixed(4));if(!w.length)throw 0;C.w=w;C.wAt=todayStr();C.wT=Date.now();ok++}catch(e){errs.push({l:'r',t:'الطقس والتربة',m:lost('w',e)})}
  prog('جلب حرارة سطح الأرض من NASA…');if(fresh('p',12))ok++;else try{const p=await fetchPower(lat.toFixed(4),lon.toFixed(4));if(!p.length)throw 0;C.p=p;C.pT=Date.now();ok++}catch(e){errs.push({l:'r',t:'NASA POWER',m:lost('p',e)})}
+ if(isG(f)){C.s2=[];C.ls=[]}else{
  prog('البحث عن صور Sentinel-2…');if(fresh('s2',6)&&s2ok(C).length)ok++;else if(await updSat(C,'s2','Sentinel-2',()=>fetchS2(f,prog),errs))ok++;
- prog('البحث عن صور Landsat الحرارية…');if(fresh('ls',6))ok++;else if(await updSat(C,'ls','Landsat',()=>fetchLS(f,prog),errs))ok++;
+ prog('البحث عن صور Landsat الحرارية…');if(fresh('ls',6))ok++;else if(await updSat(C,'ls','Landsat',()=>fetchLS(f,prog),errs))ok++;}
  if(!getF(f.id))return errs;C.errs=errs;C.tryAt=new Date().toISOString();if(ok)C.at=C.tryAt;
  if(ok||DB.cache[f.id]){DB.cache[f.id]=C;if(!save())errs.push({l:'r',t:'الحفظ',m:'مساحة التخزين ممتلئة، ولم تُحفظ البيانات الجديدة.'})}return errs}
 const errHTML=e=>`<div class="alert ${e.l}"><div><b>${esc(e.t)}</b><div class="mut">${esc(e.m)}</div></div></div>`;
@@ -1110,7 +1112,11 @@ async function fixOldS2(){const F=DB.fields.filter(f=>DB.cache[f.id]?.s2?.length
 // متوسط ET0 الشهري قرب الحلة 2021–2025 (ERA5 عبر Open-Meteo)، ويُستعمل منه تغيّر الموسم فقط
 const E0M=[2.39,3.17,4.78,6.86,8.57,10.77,11.07,10.12,8.2,5.71,3.31,2.35];
 function et0Clim(d){const m=+d.slice(5,7)-1,x=(+d.slice(8)-15)/30,o=x<0?(m+11)%12:(m+1)%12;return E0M[m]+(E0M[o]-E0M[m])*Math.abs(x)}
-function analyze(f){
+function analyze(f){const A=analyzeF(f);if(!A)return A;
+ if(isG(f)){const g=gardenCalc(f,A.C.w||[]);return Object.assign(A,{gd:g,known:g.known,due:g.due,wait:null,why:[],sm:null,level:!g.known?'u':g.due===0?'y':'g',perIrrField:g.items.reduce((s,x)=>s+x.l*x.cnt,0)})}
+ // حقل مرسوم فوق ماء: آخر 3 صور كلها ماء (يُستثنى الرز المغمور)
+ const w=s2ok(A.C).slice(-3);A.water=f.crop!=='رز'&&w.length===3&&w.every(x=>x.ndwi>.2&&x.ndvi<.05);if(A.water&&A.level==='g')A.level='u';return A}
+function analyzeF(f){
  const C=DB.cache[f.id];if(!C)return null;const S=DB.settings,t=todayStr();const w=C.w||[];
  const past=w.filter(x=>x.d<t),fut=w.filter(x=>x.d>=t);const today=w.find(x=>x.d===t)||past[past.length-1];
  const s2=s2ok(C),lastS2=s2[s2.length-1],prevS2=s2[s2.length-2],lastLS=C.ls?.[C.ls.length-1];
@@ -1189,7 +1195,7 @@ function rotAdvice(A){const r=A.rot,day=n=>n===0?'اليوم':n===1?'غداً':'
  if(r.late){t.push(`يبدأ نقص الماء قبل الحصة بنحو ${nDays(r.late)}. إذا توفر ماء من بئر أو تبادل حصة مع جارك فاسقِ مبكراً، وإلا فاملأ التربة كاملة يوم الحصة.`);extra();return{ok:1,go:A.due===0?'yes':'no',late:1,big:A.due===0?'الحقل يحتاج الماء الآن':'لا تسقِ اليوم',sub:`حصتك ${day(r.s1)}. `+t.join(' ')}}
  extra();return{ok:1,go:'no',big:'لا تسقِ اليوم',sub:`اسقِ في حصتك ${day(r.s1)}. `+t.join(' ')}}
 function advice(A){const v=adviceRaw(A);if(!v.go)v.go=['fallow','done','pre'].includes(A.st)?'no':A.st==='over'||A.noFc?'ask':/^أجّل/.test(v.big)?'wait':/^اسقِ/.test(v.big)?'yes':!v.ok||A.known?'no':'ask';return v}
-function adviceRaw(A){
+function adviceRaw(A){if(A.gd)return{...A.gd.v};
  if(A.st==='fallow')return{big:'أرض غير مزروعة — لا تحتاج إلى سقي',sub:'لا تُحسب كمية سقي ولا يصدر تنبيه جفاف لهذا الحقل.'};
  if(A.st==='done')return{big:'انتهى الموسم — لا حاجة للسقي',sub:'سُجّل حصاد هذا الحقل. عند الزراعة من جديد اضغط «موسم جديد».'};
  if(A.st==='pre')return{big:'لم يُزرع بعد — لا توصية سقي',sub:'تبدأ التوصية من تاريخ الزراعة المسجّل.'};
@@ -1206,21 +1212,24 @@ function adviceRaw(A){
  return{ok:1,big:(A.level==='r'?'الحقل تحت إجهاد — ':'')+'السقي كل '+(A.intv>10?'نحو ':'')+nDays(A.intv||1),sub:(A.intv>10?'تقدير يتغير مع الطقس ونمو المحصول. ':'')+(A.logOld?`آخر سقية مسجّلة ${agoTxt(ageD(A.lastIr.d))}. سجّل أحدث سقية ليُحسب الموعد القادم.`:'سجّل آخر سقية ليُحسب موعد السقية القادمة بالتاريخ.')}}
 const ndviTxt=v=>v==null?['—','p-n']:v<0.1?['أرض جرداء/ماء','p-n']:v<0.25?['غطاء نباتي ضعيف','p-r']:v<0.45?['نمو متوسط','p-y']:v<0.65?['نمو جيد','p-g']:['نمو كثيف وممتاز','p-g'];
 const lvlTxt={g:['وضع جيد','p-g'],y:['يحتاج متابعة','p-y'],r:['إجهاد مائي/حراري','p-r'],n:['غير مزروع حالياً','p-n'],u:['لا توجد بيانات كافية','p-u']};
+const frostT=f=>Math.max(DB.settings.frostTmin,/حمضيات|بستان/.test(f.crop)||(isG(f)&&f.gd.citrus.some(x=>x>0))?2:-99);
 function fieldAlerts(f){const A=analyze(f);if(!A)return[];const S=DB.settings,out=[];
  if(A.st==='over')out.push({l:'y',t:'هل تم الحصاد؟',m:'انتهت مدة المحصول المحسوبة، وتوقفت توصية السقي. أكّد الحصاد أو استمرار المحصول من صفحة السقي.'});
  if(!A.active)return out.map(a=>({...a,f}));
  const old=[];if(A.lastS2&&A.s2Age>S.imgWarn)old.push([`Sentinel-2 (${agoTxt(A.s2Age)})`,A.s2Fresh]);if(A.lastLS&&A.lsAge>S.imgWarn)old.push([`Landsat (${agoTxt(A.lsAge)})`,A.lsFresh]);
- if(old.length)out.push({l:'y',t:'صور قديمة',m:'آخر صورة صافية: '+old.map(x=>x[0]+(x[1]?'':' — مستبعدة من حساب الحالة')).join('، ')+'. قد لا تعبّر عن وضع الحقل اليوم، فافحصه ميدانياً.'});
+ if(A.water)out.push({l:'y',t:'يبدو أن الحقل مرسوم فوق ماء',m:'آخر ثلاث صور تُظهر ماءً لا أرضاً زراعية. راجع الحدود من: الحقول ← الحدود. لا تعتمد على التوصية قبل ذلك.'});
+ if(old.length&&A.lastS2&&A.s2Age<=S.imgWarn)out.push({l:'b',t:'الغيوم تحجب صورة الحرارة',m:`آخر صورة حرارية صافية ${agoTxt(A.lsAge)}، وصورة النبات حديثة. لا يلزمك فعل شيء: حساب السقي لا يعتمد عليها، وستتجدد في أول مرور صافٍ للقمر.`});
+ else if(old.length)out.push({l:'y',t:'صور قديمة',m:'آخر صورة صافية: '+old.map(x=>x[0]+(x[1]?'':' — مستبعدة من حساب الحالة')).join('، ')+'. قد لا تعبّر عن وضع الحقل اليوم، فافحصه ميدانياً.'});
  if(A.germ&&!A.noFc)out.push({l:A.rain0?'y':'r',t:advice(A).big,m:advice(A).sub});
- if(A.level==='u'&&!old.length)out.push({l:'y',t:'بيانات غير كافية',m:'لا توجد صورة صافية للحقل ولا سقيات مسجّلة، فلا يمكن الحكم على حالته. سجّل آخر سقية وافحصه ميدانياً.'});
+ if(A.level==='u'&&!old.length&&!A.water&&!isG(f))out.push({l:'y',t:'بيانات غير كافية',m:'لا توجد صورة صافية للحقل ولا سقيات مسجّلة، فلا يمكن الحكم على حالته. سجّل آخر سقية وافحصه ميدانياً.'});
  if(A.noFc)out.push({l:'y',t:'بيانات الطقس قديمة',m:'حدّث الحقل للحصول على توصية السقي وتنبيهات الطقس.'});
  if(f.ecs>cropOf(f).ece)out.push({l:f.ecs>2*cropOf(f).ece?'r':'y',t:'ملوحة التربة أعلى من تحمّل المحصول',m:`ملوحة التربة ${fmt(f.ecs)} dS/m، والحد الذي يبدأ عنده نقص الإنتاج لمحصول ${f.crop} نحو ${fmt(cropOf(f).ece)} dS/m. يلزم غسل التربة مع بزل، أو محصول أكثر تحمّلاً.`});
  if(A.lc.shallow)out.push({l:'y',t:'المياه الجوفية قريبة',m:`عمق الماء ${fmt(f.gw)} م من دون بزل مؤكد. أُوقفت حصة غسل الأملاح لأن الماء الزائد يرفع الأملاح إلى الجذور. يلزم بزل، وقد تكون حاجة السقي الفعلية أقل من المحسوبة.`});
  if(!A.lc.shallow&&(A.lc.bad||A.lc.high))out.push({l:A.lc.bad?'r':'y',t:'ملوحة ماء السقي مرتفعة',m:`ملوحة الماء ${fmt(f.ec)} dS/m ${A.lc.bad?'أعلى مما يتحمله':'مرتفعة على'} محصول ${f.crop}. ${A.lc.bad?'زيادة الماء وحدها لا تكفي؛ يُنصح بخلطه بماء أعذب أو باختيار محصول أكثر تحمّلاً.':'أُضيفت حصة لغسل الأملاح، ويلزم بزل جيد.'}`});
  const hot=A.fut.filter(x=>x.tmax>=S.heatTmax);if(hot.length){const pk=hot.reduce((a,b)=>b.tmax>a.tmax?b:a);out.push({l:'r',t:'موجة حر متوقعة',m:`${nDays(hot.length)} بحرارة ≥ ${S.heatTmax}°م. تبدأ ${arDay(hot[0].d)}، وذروتها ${fmt(pk.tmax)}°م ${arDay(pk.d)}. يُنصح بالسقي في الصباح الباكر أو المساء.`})}
- const fr=A.fut.filter(x=>x.tmin<=S.frostTmin);if(fr.length)out.push({l:'b',t:'خطر صقيع',m:`${fr.length} يوم بحرارة صغرى ≤ ${S.frostTmin}°م (أولها ${fr[0].d}). احمِ المحاصيل الحساسة، والسقي الخفيف قبل الليلة الباردة يقلّل الضرر.`});
- if(A.level==='r')out.push({l:'r',t:'إجهاد مائي/حراري في الحقل',m:A.why.join('، ')+'.'});
- else if(A.level==='y')out.push({l:'y',t:'مؤشرات تحتاج متابعة',m:A.why.join('، ')+'.'});
+ const fr=A.fut.filter(x=>x.tmin<=frostT(f));if(fr.length)out.push({l:frostT(f)>S.frostTmin?'y':'b',t:'خطر صقيع',m:`${fr.length} يوم بحرارة صغرى ≤ ${frostT(f)}°م (أولها ${arDay(fr[0].d)}). ${frostT(f)>S.frostTmin?'الحمضيات حساسة للبرد: غطِّ الأشجار الصغيرة،':'احمِ المحاصيل الحساسة،'} والسقي الخفيف قبل الليلة الباردة يقلّل الضرر.`});
+ if(A.level==='r'&&A.why.length)out.push({l:'r',t:'إجهاد مائي/حراري في الحقل',m:A.why.join('، ')+'.'});
+ else if(A.level==='y'&&A.why.length)out.push({l:'y',t:'مؤشرات تحتاج متابعة',m:A.why.join('، ')+'.'});
  if(A.s2Fresh&&A.prevS2&&A.prevS2.ndvi-A.lastS2.ndvi>=S.ndviDrop)out.push({l:'y',t:'انخفاض في صحة النبات',m:`انخفض NDVI من ${fmt(A.prevS2.ndvi,2)} إلى ${fmt(A.lastS2.ndvi,2)} بين ${A.prevS2.d} و${A.lastS2.d}. افحص الحقل بحثاً عن نقص ماء أو آفة أو حصاد.`});
  if(!A.known&&A.sm!=null&&A.sm<S.soilDry&&A.fut.slice(0,7).reduce((s,x)=>s+(x.rain||0),0)<3)out.push({l:'y',t:'جفاف التربة',m:`رطوبة التربة (3–9 سم) ${fmt(A.sm,3)} م³/م³ ولا يُتوقع مطر مؤثر خلال أسبوع.`});
  const rain=A.fut.slice(0,3).reduce((s,x)=>s+(x.rain||0),0);if(rain>=10)out.push({l:'b',t:'مطر متوقع',m:`يُتوقع ${fmt(rain)} ملم خلال 3 أيام. ${A.known&&A.due===0?'نقص الماء كبير، فلا تؤجل السقي.':'يمكن تأجيل السقي.'}`});
@@ -1230,14 +1239,14 @@ const allAlerts=()=>DB.fields.flatMap(fieldAlerts);
 /* =================== الواجهة =================== */
 const PAGES=[['farm','شاشة الفلاح','leaf','g3'],['dash','لوحة المختص','home','g1'],['map','الخريطة الحرارية','map','g2'],['fields','الحقول','field','g3'],['analysis','تحليل الحقل','chart','g8'],['irr','السقي والإجهاد المائي','drop','g5'],['solar','الطاقة الشمسية','sun','g6'],['alerts','التنبيهات','bell','g7'],['reports','التقارير','doc','g4'],['settings','الإعدادات','gear','g9']];
 let cur='dash',CH={},curField=null;
-function nav(){const n=allAlerts().filter(a=>a.l==='r'||a.l==='y').length;
+function nav(){const lo=$('aside .foot a');if(lo)lo.classList.toggle('hidden',!DB.users.length);const n=allAlerts().filter(a=>a.l==='r'||a.l==='y').length;
  $('#mnav').innerHTML=['farm','fields','map','alerts'].map(k=>PAGES.find(p=>p[0]===k)).map(([k,t,i])=>`<button class="${cur===k?'on':''}" onclick="go('${k}')">${ico(i,'',k==='alerts'&&n?n:0)}${{farm:'سقي اليوم',fields:'حقولي',map:'الخريطة',alerts:'التنبيهات'}[k]}</button>`).join('')+`<button class="${['farm','fields','map','alerts'].includes(cur)?'':'on'}" onclick="moreMenu()">${ico('more','')}المزيد</button>`;
  $('#navList').innerHTML=PAGES.map(([k,t,i,g])=>`<div class="nav ${cur===k?'on':''}" onclick="go('${k}')">${ico(i,g,k==='alerts'&&n?n:0)}<span>${t}</span></div>`).join('')}
 function killCharts(){Object.values(CH).forEach(c=>{try{c.destroy()}catch(e){}});CH={}}
 function go(p,arg){cur=p;killCharts();if(window._map){_map.stop();_map.remove();_map=null}if(window._dmap){_dmap.stop();_dmap.remove();_dmap=null}nav();$('#main').scrollTop=0;({dash,map:mapPage,fields,analysis,irr,solar,alerts,reports,settings,farm})[p](arg);lab()}
 // الهاتف: عنوان كل عمود يظهر داخل البطاقة
 function lab(){document.querySelectorAll('#main table').forEach(t=>{const h=[...t.querySelectorAll('th')].map(x=>x.textContent);if(!h.length||t.closest('.scr'))return;t.classList.add('stk');t.querySelectorAll('tr').forEach(r=>[...r.querySelectorAll('td')].forEach((d,i)=>d.dataset.l=h[i]||''))})}
-function moreMenu(){modal(`<div class="mgrid">${PAGES.map(([k,t,i,g])=>`<button onclick="this.closest('.modal-bg').remove();go('${k}')">${ico(i,g)}${t}</button>`).join('')}</div><div class="row" style="justify-content:center;margin-top:18px">${isApp()?'':`<button class="btn" onclick="this.closest('.modal-bg').remove();install()">إضافة إلى الشاشة الرئيسية</button>`}<button class="btn sec" onclick="logout()">تسجيل الخروج</button></div>`)}
+function moreMenu(){modal(`<div class="mgrid">${PAGES.map(([k,t,i,g])=>`<button onclick="this.closest('.modal-bg').remove();go('${k}')">${ico(i,g)}${t}</button>`).join('')}</div><div class="row" style="justify-content:center;margin-top:18px">${isApp()?'':`<button class="btn" onclick="this.closest('.modal-bg').remove();install()">إضافة إلى الشاشة الرئيسية</button>`}${DB.users.length?'<button class="btn sec" onclick="logout()">تسجيل الخروج</button>':''}</div>`)}
 function topBars(){const o=[];
  if(DB.users[0]?.weak)o.push('<div class="bar1"><span>ما زلت تستعمل كلمة المرور الافتراضية. غيّرها لحماية بياناتك.</span><button class="btn sm" onclick="go(\'settings\',\'usr\')">تغييرها</button></div>');
  if(DB.fields.length&&Date.now()-LS.get('ext',0)>6048e5)o.push('<div class="bar1" id="extRem"><span>لم تُحفظ نسخة خارج المتصفح منذ أسبوع أو أكثر.</span><button class="btn sm" onclick="shareBackup()">إرسال النسخة</button><button class="btn sm sec" onclick="dlBackup()">تنزيل</button></div>');return o.join('')}
@@ -1251,15 +1260,15 @@ function dash(){const F=DB.fields,al=allAlerts();const As=F.map(f=>({f,A:analyze
  const lsts=As.map(x=>x.A?.lsFresh?x.A.lastLS.lst:null).filter(v=>v!=null),need=As.filter(x=>x.A&&(x.A.level==='y'||x.A.level==='r')).length;
  const totA=F.reduce((s,f)=>s+(f.area||0),0);
  $('#main').innerHTML=`${topBars()}<div class="top"><div><h1>لوحة الرصد</h1><div class="sub">مراقبة حرارة سطح الأرض وصحة النبات والموارد المائية عبر الأقمار الصناعية</div></div>
- <div class="row"><button class="btn sec" onclick="refreshAll(this)">⟳ تحديث كل الحقول</button><button class="btn" onclick="go('map','draw')">＋ حقل جديد</button></div></div>
+ <div class="row"><button class="btn sec" onclick="refreshAll(this)">⟳ تحديث كل الحقول</button><button class="btn" onclick="addPlace()">＋ إضافة</button></div></div>
  <div class="grid g-4" style="margin-bottom:16px">
   <div class="kpi">${ico('field','g3')}<div><b>${F.length}</b><span>حقل · ${fmt(dunam(totA),1)} دونم</span></div></div>
   <div class="kpi">${ico('therm','g1')}<div><b>${lsts.length?fmt(lsts.reduce((a,b)=>a+b,0)/lsts.length)+'°':'—'}</b><span>متوسط حرارة السطح (Landsat)</span></div></div>
   <div class="kpi">${ico('drop','g5')}<div><b>${need}</b><span>حقل يحتاج متابعة أو سقي</span></div></div>
-  <div class="kpi">${ico('bell','g7')}<div><b>${al.length}</b><span>تنبيه نشط</span></div></div></div>
+  <div class="kpi">${ico('bell','g7')}<div><b>${al.filter(a=>a.l!=='b').length}</b><span>تنبيه نشط</span></div></div></div>
  ${F.length?`<div class="grid g-2"><div class="card"><h3>خريطة الحقول</h3><div id="dashMap"></div></div>
  <div class="card"><h3>حالة الحقول</h3><table><tr><th>الحقل</th><th>المحصول</th><th>حرارة السطح</th><th>NDVI</th><th>الحالة</th></tr>
- ${As.map(({f,A})=>{const nd=ndviTxt(A?.lastS2?.ndvi);const lv=A?lvlTxt[A.level]:['لم يُحدَّث','p-n'];return`<tr style="cursor:pointer" onclick="curField='${f.id}';go('analysis')"><td><b>${esc(f.name)}</b><div class="mut">${fmt(dunam(f.area))} دونم</div></td><td>${esc(f.crop)}</td><td>${A?.lastLS?fmt(A.lastLS.lst)+'°م '+ageTag(A.lastLS.d):'—'}</td><td>${A?.lastS2?fmt(A.lastS2.ndvi,2):'—'} <span class="pill ${nd[1]}">${nd[0]}</span> ${ageTag(A?.lastS2?.d)}</td><td><span class="pill ${lv[1]}">${lv[0]}</span></td></tr>`}).join('')}</table></div></div>
+ ${As.map(({f,A})=>{const nd=ndviTxt(A?.lastS2?.ndvi);const lv=A?lvlTxt[A.level]:['لم يُحدَّث','p-n'];return`<tr style="cursor:pointer" onclick="curField='${f.id}';go('analysis')"><td><b>${esc(f.name)}</b><div class="mut">${isG(f)?fmt(f.area,0)+' م²':fmt(dunam(f.area))+' دونم'}</div></td><td>${esc(f.crop)}</td><td>${A?.lastLS?fmt(A.lastLS.lst)+'°م '+ageTag(A.lastLS.d):'—'}</td><td>${A?.lastS2?fmt(A.lastS2.ndvi,2):'—'} <span class="pill ${nd[1]}">${nd[0]}</span> ${ageTag(A?.lastS2?.d)}</td><td><span class="pill ${lv[1]}">${lv[0]}</span></td></tr>`}).join('')}</table></div></div>
  <div class="card"><h3>آخر التنبيهات</h3>${al.slice(0,5).map(alertHTML).join('')||'<div class="mut">لا توجد تنبيهات. حدّث الحقول لجلب أحدث البيانات.</div>'}</div>`:noFields}`;
  if(F.length){_dmap=L.map('dashMap').setView(centroid(F[0].pts),12);baseLayers().sat.addTo(_dmap);const g=L.featureGroup().addTo(_dmap);
   As.forEach(({f,A})=>{const col=!A||'nu'.includes(A.level)?'#999':A.level==='r'?'#ff3b30':A.level==='y'?'#ff9500':'#34c759';L.polygon(f.pts,{color:col,weight:2.5,fillOpacity:.25}).bindTooltip(f.name,{permanent:true,direction:'center',className:''}).addTo(g)});
@@ -1314,7 +1323,7 @@ async function setOverlay(){if(ovl){_map.removeLayer(ovl);ovl=null}if(legCtl){_m
  if(v==='lstD'){ovl=gibs('MODIS_Terra_Land_Surface_Temp_Day',7,dt);leg='lstM'}
  else if(v==='lstN'){ovl=gibs('MODIS_Terra_Land_Surface_Temp_Night',7,dt);leg='lstM'}
  else if(v==='ndviM'){ovl=gibs('MODIS_Terra_NDVI_8Day',9,dt);leg='ndviM'}
- else{const f=ensureCur();if(!f){toast('ارسم حقلاً أولاً');return}
+ else{const f=ensureCur();if(!f){toast('ارسم حقلاً أولاً');return}if(isG(f)){info.textContent='الحديقة أصغر من دقة صور الأقمار';return}
   let C=DB.cache[f.id];info.textContent='جارٍ البحث عن أحدث مشهد…';
   try{if(v==='lst'){let it=C?.ls?.[C.ls.length-1];if(!it){const r=await fetchLS(f);if(r.total&&r.fails===r.total)throw 0;if(r.list.length){DB.cache[f.id]={...(C||{}),ls:r.list};save()}it=r.list[r.list.length-1]}
     if(!it){info.textContent='لا يوجد مشهد Landsat صافٍ لهذا الحقل';return}
@@ -1328,7 +1337,7 @@ async function setOverlay(){if(ovl){_map.removeLayer(ovl);ovl=null}if(legCtl){_m
  ovl.addTo(_map);fieldsGroup.bringToFront();
  if(leg){const[t,g,a,b]=LEG[leg];legCtl=L.control({position:'bottomleft'});legCtl.onAdd=()=>{const d=L.DomUtil.create('div','legend');d.innerHTML=`<b>${t}</b><div class="bar" style="background:${g}"></div><div style="display:flex;justify-content:space-between"><span>${a}</span><span>${b}</span></div>`;return d};legCtl.addTo(_map)}}
 function locate(){if(!navigator.geolocation){toast('هذا الجهاز لا يدعم تحديد الموقع');return}toast('جارٍ تحديد موقعك…');navigator.geolocation.getCurrentPosition(p=>{if(window._map)_map.setView([p.coords.latitude,p.coords.longitude],17)},()=>toast('تعذّر تحديد الموقع. اسمح للمتصفح باستعماله، أو قرّب الخريطة يدوياً',4000),{enableHighAccuracy:true,timeout:15000})}
-function startEdit(){const f=ensureCur();if(!f)return;zoomField();edId=f.id;drawPts=f.pts.map(p=>[...p]);drawLayer=L.layerGroup().addTo(_map);['drawBtn','edBtn'].forEach(i=>$('#'+i)?.classList.add('hidden'));['finBtn','canBtn'].forEach(i=>$('#'+i).classList.remove('hidden'));$('#finBtn').textContent='✓ حفظ الحدود';redraw();toast('اسحب النقاط الكبيرة لتحريكها، وانقر نقطة صغيرة لإضافة زاوية، وانقر نقراً مزدوجاً على زاوية لحذفها',6000)}
+function startEdit(){const f=ensureCur();if(!f)return;if(isG(f)){toast('الحديقة لا تحتاج إلى حدود. عدّلها من زر «تعديل»');return}zoomField();edId=f.id;drawPts=f.pts.map(p=>[...p]);drawLayer=L.layerGroup().addTo(_map);['drawBtn','edBtn'].forEach(i=>$('#'+i)?.classList.add('hidden'));['finBtn','canBtn'].forEach(i=>$('#'+i).classList.remove('hidden'));$('#finBtn').textContent='✓ حفظ الحدود';redraw();toast('اسحب النقاط الكبيرة لتحريكها، وانقر نقطة صغيرة لإضافة زاوية، وانقر نقراً مزدوجاً على زاوية لحذفها',6000)}
 function redrawEdit(){drawLayer.clearLayers();const poly=L.polygon(drawPts,{color:'#ff9f1c',weight:3,fillOpacity:.2,interactive:false}).addTo(drawLayer);
  drawPts.forEach((p,i)=>{const n=drawPts[(i+1)%drawPts.length];L.circleMarker([(p[0]+n[0])/2,(p[1]+n[1])/2],{radius:6,color:'#fff',weight:2,fillColor:'#2E2F34',fillOpacity:.9}).on('click',()=>{drawPts.splice(i+1,0,[(p[0]+n[0])/2,(p[1]+n[1])/2]);redraw()}).addTo(drawLayer);
   L.marker(p,{draggable:true,icon:L.divIcon({className:'vtx',iconSize:[22,22]})}).on('drag',e=>{drawPts[i]=[e.latlng.lat,e.latlng.lng];poly.setLatLngs(drawPts)}).on('dragend',redraw).on('dblclick',e=>{L.DomEvent.stop(e);if(drawPts.length<=3){toast('يجب أن تبقى 3 زوايا على الأقل');return}drawPts.splice(i,1);redraw()}).addTo(drawLayer)});
@@ -1342,12 +1351,14 @@ function redraw(){if(edId)return redrawEdit();drawLayer.clearLayers();if(drawPts
 function undoPt(){drawPts.pop();redraw()}
 function cancelDraw(){edId=null;$('#edBtn')?.classList.remove('hidden');if(drawLayer)_map.removeLayer(drawLayer);drawLayer=null;drawPts=[];$('#drawBtn').classList.remove('hidden');['finBtn','undoBtn','canBtn'].forEach(i=>$('#'+i).classList.add('hidden'));$('#map').style.cursor='';$('#mInfo').textContent=''}
 function finishDraw(){if(edId)return saveEdit();const pts=cleanPts(drawPts);if(pts.length<3){toast('يجب تحديد 3 نقاط على الأقل');return}if(crosses(pts)){toast('خطوط الحدود متقاطعة. اضغط «تراجع» وصحّح النقاط',4000);return}cancelDraw();fieldForm({pts,area:polyArea(pts)})}
-function fieldForm(f){const isNew=!f.id;const m=modal(`<h2>${isNew?'حقل جديد':'تعديل الحقل'}</h2>
+function fieldForm(f){if(isG(f))return gardenForm(f);const isNew=!f.id;const m=modal(`<h2>${isNew?'حقل جديد':'تعديل الحقل'}</h2>
  <div class="frm"><div><label>اسم الحقل</label><input id="fN" value="${esc(f.name||'')}" placeholder="مثال: حقل الحاج علي - المحاويل"></div>
  <div><label>اسم المالك / الجهة</label><input id="fO" value="${esc(f.owner||'')}"></div>
  <div><label>رقم الهاتف</label><input id="fT" value="${esc(f.tel||'')}"></div>
- <div><label>المحصول</label><select id="fC">${Object.keys(CROPS).map(c=>`<option ${c===f.crop?'selected':''}>${c}</option>`).join('')}</select></div>
- <div><label>تاريخ الزراعة</label><input type="date" id="fP" value="${f.plant||''}"></div>
+ <div><label>المحصول</label><select id="fC" onchange="const b=this.closest('.modal'),c=CROPS[this.value];b.querySelectorAll('.fTr').forEach(x=>x.classList.toggle('hidden',!TREES[this.value]));b.querySelector('.fPl').classList.toggle('hidden',c.fix!=null)">${Object.keys(CROPS).map(c=>`<option ${c===f.crop?'selected':''}>${c}</option>`).join('')}</select></div>
+ <div class="fTr ${TREES[f.crop]?'':'hidden'}"><label>عدد الأشجار (اختياري)</label><input type="number" min="0" step="1" id="fTn" value="${f.tn??''}"></div>
+ <div class="fTr ${TREES[f.crop]?'':'hidden'}"><label>عمر الأشجار</label><select id="fTa">${['صغيرة (أقل من 4 سنوات)','متوسطة','كبيرة مثمرة'].map((x,i)=>`<option value="${i}" ${i===(f.ta??2)?'selected':''}>${x}</option>`).join('')}</select></div>
+ <div class="fPl ${cropOf(f).fix!=null&&f.crop?'hidden':''}"><label>تاريخ الزراعة</label><input type="date" id="fP" value="${f.plant||''}"></div>
  <div><label>طريقة الري</label><select id="fI">${Object.keys(IRR).map(c=>`<option ${c===f.irr?'selected':''}>${c}</option>`).join('')}</select></div>
  <div><label>نوع التربة</label><select id="fS"><option value="">غير محدد (تُحسب مزيجية)</option>${Object.keys(SOILS).map(c=>`<option ${c===f.soil?'selected':''}>${c}</option>`).join('')}</select></div>
  <details style="grid-column:1/-1" ${f.ec||f.ecs||f.gw?'open':''}><summary style="cursor:pointer;font-weight:700;padding:6px 0">بيانات إضافية للمختص: الملوحة والمياه الجوفية</summary><div class="frm" style="margin-top:8px"><div><label>ملوحة ماء السقي (EC)</label><div style="display:flex;gap:6px"><input type="number" step="any" min="0" id="fE" value="${f.ec??''}" placeholder="اختياري"><select id="fEU" style="width:110px"><option value="1">dS/m</option><option value="1000">µS/cm</option><option value="640">ppm</option></select></div></div>
@@ -1364,16 +1375,16 @@ function fieldForm(f){const isNew=!f.id;const m=modal(`<h2>${isNew?'حقل جد�
   const nv=(id,k=1)=>{const x=parseFloat(m.querySelector(id).value);return x>0?+(x/k).toFixed(3):null},ec=nv('#fE',+m.querySelector('#fEU').value);
   if(ec>30){toast('قيمة الملوحة كبيرة جداً. تحقّق من الوحدة المختارة',4500);return}
   if(!isNew&&(f.crop!==m.querySelector('#fC').value||(f.plant||'')!==m.querySelector('#fP').value)){f.harvested=null;f.ext=0}
-  Object.assign(f,{name:n,owner:m.querySelector('#fO').value,tel:m.querySelector('#fT').value,crop:m.querySelector('#fC').value,plant:m.querySelector('#fP').value,irr:m.querySelector('#fI').value,notes:m.querySelector('#fM').value,soil:m.querySelector('#fS').value,ec,flow:nv('#fQ'),ecs:nv('#fX'),gw:nv('#fG'),drain:m.querySelector('#fD').value,rot:m.querySelector('#rD').value?{d:m.querySelector('#rD').value,every:Math.round(nv('#rE')||0),m3:nv('#rM'),h:nv('#rH')}:null});
+  Object.assign(f,{name:n,owner:m.querySelector('#fO').value,tel:m.querySelector('#fT').value,crop:m.querySelector('#fC').value,plant:m.querySelector('#fP').value,irr:m.querySelector('#fI').value,notes:m.querySelector('#fM').value,soil:m.querySelector('#fS').value,ec,tn:nv('#fTn')&&Math.round(nv('#fTn')),ta:+m.querySelector('#fTa').value,flow:nv('#fQ'),ecs:nv('#fX'),gw:nv('#fG'),drain:m.querySelector('#fD').value,rot:m.querySelector('#rD').value?{d:m.querySelector('#rD').value,every:Math.round(nv('#rE')||0),m3:nv('#rM'),h:nv('#rH')}:null});
   if(isNew){f.id=uid();f.created=todayStr();DB.fields.push(f)}touch(f,isNew?'إضافة حقل':'تعديل بيانات الحقل');if(!save()&&isNew){DB.fields=DB.fields.filter(x=>x!==f);return}m.remove();curField=f.id;
   if(isNew){go('analysis');const b=$('#refBtn');b&&b.click()}else go(cur)}}
 
 /* ---------- الحقول ---------- */
 function fields(){const F=DB.fields;
- $('#main').innerHTML=`<div class="top"><div><h1>الحقول</h1><div class="sub">${F.length} حقل مسجّل</div></div><div class="row"><button class="btn sec" onclick="exportCSV()">تصدير CSV</button><button class="btn" onclick="go('map','draw')">＋ حقل جديد</button></div></div>
+ $('#main').innerHTML=`<div class="top"><div><h1>الحقول</h1><div class="sub">${F.length} حقل مسجّل</div></div><div class="row"><button class="btn sec" onclick="exportCSV()">تصدير CSV</button><button class="btn" onclick="addPlace()">＋ إضافة</button></div></div>
  ${F.length?`<div class="card"><table><tr><th>الحقل</th><th>المالك</th><th>المحصول</th><th>الري</th><th>المساحة</th><th>تاريخ الزراعة</th><th>آخر تحديث</th><th></th></tr>
- ${F.map(f=>`<tr><td><b>${esc(f.name)}</b></td><td>${esc(f.owner)}<div class="mut">${esc(f.tel)}</div></td><td>${esc(f.crop)}</td><td>${esc(f.irr)}</td><td>${fmt(dunam(f.area),2)} دونم</td><td>${f.plant||'—'}</td><td>${DB.cache[f.id]?.at?new Date(DB.cache[f.id].at).toLocaleString('ar-IQ'):'—'}</td>
- <td><div class="row"><button class="btn sm" onclick="curField='${f.id}';go('analysis')">تحليل</button><button class="btn sm sec" onclick="fieldForm(getF('${f.id}'))">تعديل</button><button class="btn sm sec" onclick="curField='${f.id}';go('map','edit')">الحدود</button><button class="btn sm red" onclick="delField('${f.id}')">حذف</button></div></td></tr>`).join('')}</table></div>`:noFields}`}
+ ${F.map(f=>`<tr><td><b>${esc(f.name)}</b></td><td>${esc(f.owner)}<div class="mut">${esc(f.tel)}</div></td><td>${esc(f.crop)}</td><td>${isG(f)?'—':esc(f.irr)}</td><td>${isG(f)?fmt(f.area,0)+' م² (ظل وعشب)':fmt(dunam(f.area),2)+' دونم'}</td><td>${f.plant||'—'}</td><td>${DB.cache[f.id]?.at?new Date(DB.cache[f.id].at).toLocaleString('ar-IQ'):'—'}</td>
+ <td><div class="row"><button class="btn sm" onclick="curField='${f.id}';go('analysis')">تحليل</button><button class="btn sm sec" onclick="fieldForm(getF('${f.id}'))">تعديل</button><button class="btn sm sec" ${isG(f)?'hidden':''} onclick="curField='${f.id}';go('map','edit')">الحدود</button><button class="btn sm red" onclick="delField('${f.id}')">حذف</button></div></td></tr>`).join('')}</table></div>`:noFields}`}
 function delField(id){const f=getF(id);const m=modal(`<h2>حذف الحقل</h2><p>هل تريد حذف «${esc(f.name)}» وكل بياناته؟ لا يمكن التراجع عن الحذف.</p><div class="row" style="margin-top:16px"><button class="btn red" id="dY">حذف</button><button class="btn sec" onclick="this.closest('.modal-bg').remove()">إلغاء</button></div>`);
  m.querySelector('#dY').onclick=()=>{DB.fields=DB.fields.filter(x=>x.id!==id);delete DB.cache[id];DB.del[id]=new Date().toISOString();aud('حذف الحقل — '+f.name);save();m.remove();go('fields')}}
 function exportCSV(){const rows=[['الحقل','المالك','الهاتف','المحصول','الري','المساحة (دونم)','تاريخ الزراعة','آخر حرارة سطح','آخر NDVI','آخر NDMI','رطوبة التربة','الحالة','نوع التربة','ملوحة الماء dS/m','آخر سقية','تاريخ صورة Sentinel-2','تاريخ صورة Landsat']];
@@ -1383,7 +1394,7 @@ function download(data,name,type){const a=document.createElement('a');a.href=URL
 
 /* ---------- التحليل ---------- */
 const CO={plugins:{legend:{labels:{font:{family:'Cairo'}}}},scales:{x:{ticks:{font:{family:'Cairo'},maxTicksLimit:10}},y:{ticks:{font:{family:'Cairo'}}}},maintainAspectRatio:false,interaction:{mode:'index',intersect:false}};
-function analysis(){const f=ensureCur();if(!f){$('#main').innerHTML=`<div class="top"><h1>تحليل الحقل</h1></div>${noFields}`;return}const A=analyze(f);
+function analysis(){const f=ensureCur();if(isG(f))return gardenPage(f);if(!f){$('#main').innerHTML=`<div class="top"><h1>تحليل الحقل</h1></div>${noFields}`;return}const A=analyze(f);
  $('#main').innerHTML=`<div class="top"><div><h1>تحليل الحقل</h1><div class="sub">${esc(f.crop)} · ${fmt(dunam(f.area),2)} دونم · ري ${esc(f.irr)}${DB.cache[f.id]?.at?' · آخر تحديث '+new Date(DB.cache[f.id].at).toLocaleString('ar-IQ'):''}</div></div>
  <div class="row">${fieldSel('aF',"curField=this.value;go('analysis')")}<button class="btn" id="refBtn" onclick="doRefresh(this)">⟳ جلب أحدث البيانات</button><span class="prog" id="aProg"></span></div></div>
  ${!A?'<div class="card empty">لم تُجلب بيانات هذا الحقل بعد. اضغط «جلب أحدث البيانات».</div>':`
@@ -1427,7 +1438,7 @@ async function doRefresh(b){const f=ensureCur();b.disabled=true;const p=$('#aPro
  const bad=errs.filter(x=>x.l!=='b');go('analysis');toast(bad.length?'لم يكتمل التحديث: '+bad.map(x=>x.t).join('، ')+'. التفاصيل أعلى الصفحة.':'تم جلب أحدث البيانات',bad.length?5000:2800)}
 
 /* ---------- السقي ---------- */
-function irr(){const f=ensureCur();if(!f){$('#main').innerHTML=`<div class="top"><h1>السقي والإجهاد المائي</h1></div>${noFields}`;return}const A=analyze(f);
+function irr(){const f=ensureCur();if(isG(f))return gardenPage(f);if(!f){$('#main').innerHTML=`<div class="top"><h1>السقي والإجهاد المائي</h1></div>${noFields}`;return}const A=analyze(f);
  $('#main').innerHTML=`<div class="top"><div><h1>السقي والإجهاد المائي</h1><div class="sub">توصية مبنية على التبخر-النتح ومعامل المحصول ورطوبة التربة وحرارة السطح</div></div><div class="row">${fieldSel('iF',"curField=this.value;go('irr')")}</div></div>
  ${!A?'<div class="card empty">جلب بيانات هذا الحقل مطلوب أولاً من صفحة «تحليل الحقل».</div>':irrBody(f,A)}${A?'':irrLogHTML(f,A)}`}
 function irrBody(f,A){const v=advice(A),b=[];const annual=!!cropOf(f).L;
@@ -1436,10 +1447,10 @@ function irrBody(f,A){const v=advice(A),b=[];const annual=!!cropOf(f).L;
  if(!A.active&&A.st!=='over')b.push(`<button class="btn" onclick="newSeason('${f.id}')">＋ موسم جديد</button>`);
  if(A.known&&A.due!=null&&A.active)b.push(`<button class="btn sec" onclick="irrIcs('${f.id}')">أضف الموعد إلى التقويم</button>`);
  b.push(`<button class="btn wa" onclick="waField('${f.id}')">إرسال عبر واتساب</button>`);
- const miss=[];if(!f.soil)miss.push('نوع التربة (تُحسب مزيجية)');if(!A.lc.known)miss.push('ملوحة ماء السقي (لم تُضف حصة لغسل الأملاح)');if(annual&&!f.plant)miss.push('تاريخ الزراعة');
+ const miss=[];if(!f.soil)miss.push('نوع التربة (تُحسب مزيجية)');if(!A.lc.known)miss.push('ملوحة ماء السقي (لم تُضف حصة لغسل الأملاح)');if(annual&&!f.plant)miss.push('تاريخ الزراعة');if(TREES[f.crop]&&!f.tn)miss.push('عدد الأشجار وعمرها (تُحسب كبيرة تغطي الأرض)');
  return`<div class="grid g-2"><div class="rec"><div class="mut">التوصية — ${esc(f.name)}</div>
   <div class="big" style="margin:6px 0">${v.big}</div><div class="mut">${v.sub}</div>
-  ${v.ok?`<div style="margin-top:8px">كمية السقية الواحدة: <b>${fmt(A.perIrr,0)} ملم</b> = <b>${fmt(A.perIrrL/1000,0)} م³ لكل دونم</b> ${A.area?`· للحقل كاملاً <b>${fmt(A.perIrrField/1000,0)} م³</b>`:''}${f.flow?` · تشغيل المضخة <b>${fmt(A.perIrrField/1000/f.flow)} ساعة</b>`:''}</div>`:''}
+  ${v.ok?`<div style="margin-top:8px">كمية السقية الواحدة: <b>${fmt(A.perIrr,0)} ملم</b> = <b>${fmt(A.perIrrL/1000,0)} م³ لكل دونم</b> ${A.area?`· للحقل كاملاً <b>${fmt(A.perIrrField/1000,0)} م³</b>`:''}${f.flow?` · تشغيل المضخة <b>${fmt(A.perIrrField/1000/f.flow)} ساعة</b>`:''}${perTree(f,A)?`<br>نصيب الشجرة الواحدة <b>${lit(perTree(f,A))} لتر</b> عند سقي الأرض كلها (${f.tn} شجرة)`:''}</div>`:''}
   ${A.rot?.past?`<div class="alert y" style="margin:8px 0 0"><div>مضى موعد الحصة المسجّل (${f.rot.d}). <button class="btn sm sec" onclick="fieldForm(getF('${f.id}'))">تحديث الموعد</button></div></div>`:A.rot?`<div class="mut">المراشنة: الحصة القادمة ${arDay(todayStr(A.rot.s1))}${A.rot.every?' · كل '+nDays(A.rot.every):''}${A.rot.m3?' · '+fmt(A.rot.m3,0)+' م³':' · الكمية غير محددة'}</div>`:''}
   <div class="mut" style="margin-top:8px">المرحلة: ${A.kc.stage}${A.active?` · Kc = ${fmt(A.kc.kc,2)} · كفاءة ري ${esc(f.irr)} ${Math.round(A.ir.eff*100)}%`:''}</div>
   ${A.active?`<div class="mut">التربة: ${esc(f.soil||'مزيجية (افتراضي)')} · عمق الجذور ${fmt(A.kc.root)} م · الماء الآمن استهلاكه ${fmt(A.sw.raw,0)} ملم${A.known?` · المستهلك الآن <b>${fmt(A.dr,0)} ملم</b>`:''}</div>`:''}
@@ -1457,7 +1468,7 @@ function irrBody(f,A){const v=advice(A),b=[];const annual=!!cropOf(f).L;
   <div class="src">1 ملم على دونم واحد (2500 م²) = 2.5 م³ ماء. المطر الفعّال ≈ 75% من المطر الذي يزيد على 2 ملم.</div></div>`}</div>
  ${irrLogHTML(f,A)}${fbHTML(f)}
  ${!A.active||A.noFc?'':`<div class="card"><h3>جدول الأيام القادمة</h3><div class="scr"><table><tr><th>اليوم</th><th>العظمى/الصغرى</th><th>ET0</th><th>Kc</th><th>ETc</th><th>المطر</th><th>ملاحظة</th></tr>
- ${A.fut.slice(0,10).map((x,i)=>{const k=kcFor(f,x.d).kc,e=x.et0*k;const note=(A.known&&A.due===i?'<span class="pill p-g">موعد السقي</span> ':A.wait&&i>=A.wait.i&&i<=A.wait.j?'<span class="pill p-b">بانتظار المطر</span> ':'')+(x.tmax>=DB.settings.heatTmax?'<span class="pill p-r">حر شديد — اسقِ صباحاً</span>':x.tmin<=DB.settings.frostTmin?'<span class="pill p-b">صقيع</span>':(x.rain||0)>=5?'<span class="pill p-b">مطر — أجّل السقي</span>':'');
+ ${A.fut.slice(0,10).map((x,i)=>{const k=kcFor(f,x.d).kc,e=x.et0*k;const note=(A.known&&A.due===i?'<span class="pill p-g">موعد السقي</span> ':A.wait&&i>=A.wait.i&&i<=A.wait.j?'<span class="pill p-b">بانتظار المطر</span> ':'')+(x.tmax>=DB.settings.heatTmax?'<span class="pill p-r">حر شديد — اسقِ صباحاً</span>':x.tmin<=frostT(f)?'<span class="pill p-b">صقيع</span>':(x.rain||0)>=5?'<span class="pill p-b">مطر — أجّل السقي</span>':'');
   return`<tr><td>${arDay(x.d)}</td><td>${fmt(x.tmax,0)}° / ${fmt(x.tmin,0)}°</td><td>${fmt(x.et0)}</td><td>${fmt(k,2)}</td><td><b>${fmt(e)}</b></td><td>${fmt(x.rain)}</td><td>${note}</td></tr>`}).join('')}</table></div></div>`}
  <div class="card"><h3>كيف تُحسب التوصية؟</h3><div class="mut" style="line-height:1.9">1) التبخر-النتح المرجعي ET0 من بيانات الطقس بمعادلة FAO-56.<br>2) يُضرب في معامل المحصول Kc حسب نوع المحصول وعمره.<br>3) تحدد التربة وعمق الجذور كمية الماء التي يمكن استهلاكها قبل أن يُجهد النبات، ومنها تُحسب فترة السقي.<br>4) يُطرح المطر الفعّال والسقي المسجّل يوماً بيوم لمعرفة موعد السقية القادمة.<br>5) تُقسم الكمية على كفاءة الري، وتُضاف حصة لغسل الأملاح بحسب ملوحة الماء وتحمّل المحصول (FAO-29).<br>6) يُرفع مستوى التنبيه إذا أظهرت صور حديثة أن سطح الحقل أسخن من الهواء، أو انخفض مؤشر رطوبة الأوراق NDMI، بشرط أن يغطي الزرع التربة. <br>7) إذا كان مطر مؤثر متوقعاً خلال 3 أيام وكانت التربة تحتمل الانتظار، يُؤجّل السقي. الأرقام تقديرية، ويُفضّل التحقق منها ميدانياً.</div></div>`}
 /* سجل السقي */
@@ -1534,11 +1545,11 @@ function reportShell(title,body){const S=DB.settings;const w=window.open('','_bl
  <h1 style="font-size:20px;margin-top:14px">${esc(title)}</h1>${body}
  <div class="ft"><span>دقّة للرصد الحراري — من BYTE للحلول البرمجية</span><span style="color:#C24E00;font-weight:700">${FREE}</span><span>المصادر: Landsat 8/9 · Sentinel-2 · NASA POWER · Open-Meteo</span></div>
  <button onclick="print()" style="position:fixed;top:10px;left:10px;padding:8px 18px;background:#FF7A1A;color:#fff;border:none;border-radius:8px;font-family:Cairo;font-weight:700">طباعة / حفظ PDF</button></body></html>`);w.document.close();setTimeout(()=>{try{w.print()}catch(e){}},1200)}
-function printReport(id){const f=getF(id),A=analyze(f);if(!A)return;
+function printReport(id){const f=getF(id),A=analyze(f);if(!A)return;if(isG(f))return gardenReport(f,A);
  const off=$('#offscreen');off.innerHTML=['r1','r2','r3','r4'].map(i=>`<canvas id="${i}" width="760" height="330"></canvas>`).join('');
  drawAnalysisCharts(A,f,{c1:'r1',c2:'r2',c3:'r3',c4:'r4'},false);const imgs=['r1','r2','r3','r4'].map(i=>document.getElementById(i).toDataURL('image/png'));['r1','r2','r3','r4'].forEach(i=>{CH[i]?.destroy();delete CH[i]});off.innerHTML='';
  const al=fieldAlerts(f);
- reportShell('تقرير الرصد الحراري والمائي — '+f.name,`<table><tr><th>المالك</th><td>${esc(f.owner)} ${esc(f.tel)}</td><th>المحصول</th><td>${esc(f.crop)} (${A.kc.stage})</td></tr><tr><th>المساحة</th><td>${fmt(dunam(f.area),2)} دونم</td><th>طريقة الري</th><td>${esc(f.irr)}</td></tr><tr><th>التربة / ملوحة الماء</th><td>${esc(f.soil||'مزيجية (افتراضي)')} / ${f.ec?fmt(f.ec)+' dS/m':'غير محددة'}${f.ecs?' · التربة '+fmt(f.ecs)+' dS/m':''}</td><th>آخر سقية مسجّلة</th><td>${A.lastIr?A.lastIr.d+' — '+(A.lastIr.part?(A.lastIr.part===1?'سقية كاملة':'نصف سقية'):fmt(A.lastIr.m3)+' م³'):'—'}</td></tr><tr><th>تاريخ الزراعة</th><td>${f.plant||'—'}</td><th>الموقع</th><td>${centroid(f.pts).map(v=>v.toFixed(5)).join(' ، ')}</td></tr></table>
+ reportShell('تقرير الرصد الحراري والمائي — '+f.name,`<table><tr><th>المالك</th><td>${esc(f.owner)} ${esc(f.tel)}</td><th>المحصول</th><td>${esc(f.crop)} (${A.kc.stage})</td></tr><tr><th>المساحة</th><td>${fmt(dunam(f.area),2)} دونم</td><th>طريقة الري</th><td>${isG(f)?'—':esc(f.irr)}</td></tr><tr><th>التربة / ملوحة الماء</th><td>${esc(f.soil||'مزيجية (افتراضي)')} / ${f.ec?fmt(f.ec)+' dS/m':'غير محددة'}${f.ecs?' · التربة '+fmt(f.ecs)+' dS/m':''}</td><th>آخر سقية مسجّلة</th><td>${A.lastIr?A.lastIr.d+' — '+(A.lastIr.part?(A.lastIr.part===1?'سقية كاملة':'نصف سقية'):fmt(A.lastIr.m3)+' م³'):'—'}</td></tr><tr><th>تاريخ الزراعة</th><td>${f.plant||'—'}</td><th>الموقع</th><td>${centroid(f.pts).map(v=>v.toFixed(5)).join(' ، ')}</td></tr></table>
  <h2>المؤشرات الحالية</h2><div class="k"><div>حرارة السطح<b>${A.lastLS?fmt(A.lastLS.lst)+'°م':'—'}</b>${A.lastLS?A.lastLS.d+' ('+agoTxt(A.lsAge)+')'+(A.lsAge>DB.settings.imgWarn?' ⚠ قديمة':''):''}</div><div>NDVI صحة النبات<b>${A.lastS2?fmt(A.lastS2.ndvi,2):'—'}</b>${ndviTxt(A.lastS2?.ndvi)[0]}${A.lastS2?'<br>'+A.lastS2.d+' ('+agoTxt(A.s2Age)+')'+(A.s2Age>DB.settings.imgWarn?' ⚠ قديمة':''):''}</div><div>رطوبة التربة<b>${A.sm!=null?fmt(A.sm*100,0)+'%':'—'}</b>3–9 سم</div><div>الحالة<b>${lvlTxt[A.level][0]}</b>${A.dT!=null?'ΔT '+fmt(A.dT)+'°':''}</div></div>
  <h2>توصية السقي</h2><p><b>${advice(A).big}</b>. ${advice(A).sub}${advice(A).ok?`<br>كمية السقية الواحدة <b>${fmt(A.perIrr,0)} ملم</b> (${fmt(A.perIrrL/1000,0)} م³ لكل دونم${A.area?'، '+fmt(A.perIrrField/1000,0)+' م³ للحقل':''}). صافي احتياج الأسبوع القادم ${fmt(A.netN)} ملم.`:''}${A.why.length?'<br>ملاحظات: '+A.why.join('، '):''}</p>
  ${al.length?`<h2>التنبيهات</h2><ul>${al.map(a=>`<li><b>${esc(a.t)}:</b> ${esc(a.m)}</li>`).join('')}</ul>`:''}
@@ -1554,7 +1565,7 @@ function settings(tab){if(tab)STAB=tab;const S=DB.settings,n=(id,l,k,st='1')=>`<
   <div class="card"><h3>التحديث وخدمة الطقس</h3><label class="row" style="font-size:14px;color:var(--tx);cursor:pointer"><input type="checkbox" id="tA" style="width:20px;height:20px" ${S.autoRef?'checked':''}> تحديث الحقول تلقائياً عند فتح البرنامج، ثم كل 6 ساعات ما دام مفتوحاً</label>
   <div class="row" style="margin-top:12px"><button class="btn sec" onclick="askNotif()">تفعيل إشعارات المتصفح</button><span class="mut">تصل الإشعارات والبرنامج مفتوح فقط. لموعد السقي استعمل زر «أضف إلى التقويم».</span></div></div>
   <div class="row"><button class="btn" onclick="saveSet()">حفظ الإعدادات</button><button class="btn sec" onclick="DB.settings={...DEF_SET,org:DB.settings.org,phone:DB.settings.phone};aud('استعادة الإعدادات الافتراضية');save();go('settings')">استعادة الافتراضي</button></div>`,
- usr:()=>`<div class="card"><h3>المستخدم وكلمة المرور</h3><div class="frm"><div><label>اسم المستخدم</label><input id="uU" value="${esc(DB.users[0]?.u)}"></div><div><label>كلمة المرور الحالية</label><input type="password" id="uO"></div><div><label>كلمة المرور الجديدة (6 أحرف فأكثر)</label><input type="password" id="uN"></div></div><div class="row" style="margin-top:14px"><button class="btn" onclick="savePw()">تغيير</button></div><div class="src">لا تُحفظ كلمة المرور نفسها، بل بصمة مشفّرة لا تُقرأ. يظهر رمز استرجاع جديد بعد كل تغيير.</div></div>`,
+ usr:()=>DB.users.length?`<div class="card"><h3>المستخدم وكلمة المرور</h3><div class="frm"><div><label>اسم المستخدم</label><input id="uU" value="${esc(DB.users[0].u)}"></div><div><label>كلمة المرور الحالية</label><input type="password" id="uO" autocomplete="current-password"></div><div><label>كلمة المرور الجديدة (6 أحرف فأكثر)</label><input type="password" id="uN" autocomplete="new-password"></div></div><div class="row" style="margin-top:14px"><button class="btn" onclick="savePw()">تغيير</button><button class="btn sec" onclick="offPw()">إلغاء كلمة المرور</button></div><div class="src">للتغيير أو الإلغاء اكتب كلمة المرور الحالية. يظهر رمز استرجاع جديد بعد كل تغيير.</div></div>`:`<div class="card"><h3>كلمة المرور غير مفعّلة</h3><div class="mut" style="margin-bottom:12px">يفتح البرنامج مباشرة. فعّلها إذا كان غيرك يستعمل هذا الجهاز. احتفظ برمز الاسترجاع، فمن دونه لا يمكن فتح البرنامج إذا نسيت كلمة المرور.</div><div class="frm"><div><label>اسم المستخدم</label><input id="uU"></div><div><label>كلمة المرور (6 أحرف فأكثر)</label><input type="password" id="uN" autocomplete="new-password"></div><div><label>تأكيد كلمة المرور</label><input type="password" id="uC" autocomplete="new-password"></div></div><div class="row" style="margin-top:14px"><button class="btn" onclick="onPw()">تفعيل</button></div></div>`,
  bk:()=>`<div class="card"><h3>نسخة إلى ملف</h3><div class="row"><button class="btn grn" onclick="dlBackup()">تنزيل نسخة احتياطية</button><button class="btn wa" onclick="shareBackup()">إرسال عبر واتساب</button><label class="btn sec" style="margin:0;color:#222;font-size:14px">استعادة أو دمج من ملف<input type="file" accept=".json,.txt" class="hidden" onchange="restore(this)"></label></div><div class="src">لنقل البيانات بين جهازين: نزّل نسخة من الأول، ثم اختر «دمج» في الثاني.</div></div>
   <div class="card"><h3>نسخ تلقائي إلى مجلد</h3><div id="dirS" class="mut" style="margin-bottom:10px">…</div><button class="btn" onclick="pickFolder()">اختيار المجلد</button></div>
   <div class="card"><h3>النسخ التلقائية داخل المتصفح</h3><div class="row" style="margin-bottom:12px"><button class="btn" onclick="testRestore()">اختبار الاسترجاع</button><button class="btn sec" onclick="autoSnap(true).then(()=>go('settings'))">أخذ نسخة الآن</button></div><div id="snapL" class="mut">…</div><div class="src">تؤخذ نسخة كل ساعة أو كل 10 عمليات. يُحتفظ بآخر 12 نسخة، ثم نسخة لكل يوم من 7 أيام، ثم لكل أسبوع من 8 أسابيع. مسح بيانات المتصفح يحذفها، لذلك احتفظ بنسخة في ملف أو مجلد.</div></div>`,
@@ -1564,13 +1575,15 @@ function settings(tab){if(tab)STAB=tab;const S=DB.settings,n=(id,l,k,st='1')=>`<
  if(STAB==='bk'){IDB.list().then(L=>{const e=$('#snapL');if(e){e.innerHTML=L.length?`<table><tr><th>الوقت</th><th>الحقول</th><th></th></tr>${L.map(b=>`<tr><td>${new Date(b.id).toLocaleString('ar-IQ')}</td><td>${b.n}</td><td><button class="btn sm sec" onclick="restoreSnap(${b.id})">رجوع إليها</button></td></tr>`).join('')}</table>`:'لا توجد نسخ بعد.';lab()}});IDB.get('dir').then(h=>{const e=$('#dirS');if(e)e.textContent=h?'المجلد الحالي: '+h.name+'. ملف واحد لكل يوم، ويُحتفظ بآخر 30.':'غير مفعّل. اختر مجلداً، ويفضّل أن يكون متزامناً مع Google Drive أو OneDrive.'})}}
 function saveGen(){Object.assign(DB.settings,{org:$('#sOrg').value,phone:$('#sPh').value,first:$('#sF').value});aud('تعديل بيانات الجهة');save()&&toast('تم الحفظ')}
 function saveSet(){const v=(id,d)=>{const x=parseFloat($(id).value);return isFinite(x)?x:d},S=DB.settings,D=DEF_SET,w=Math.max(1,v('#t8',D.imgWarn));Object.assign(S,{heatTmax:v('#t1',D.heatTmax),frostTmin:v('#t2',D.frostTmin),ndmiStress:v('#t3',D.ndmiStress),dTStress:v('#t4',D.dTStress),soilDry:v('#t5',D.soilDry),ndviDrop:v('#t6',D.ndviDrop),satDays:Math.max(30,v('#t7',D.satDays)),imgWarn:w,imgMax:Math.max(w,v('#t9',D.imgMax)),autoRef:$('#tA').checked});aud('تعديل حدود التنبيهات');if(save()){nav();toast('تم الحفظ')}}
+async function onPw(){const n=$('#uU').value.trim(),p=$('#uN').value;if(!crypto.subtle){toast('افتح البرنامج من الموقع الرسمي https');return}if(!n||p.length<6){toast('أدخل اسم المستخدم وكلمة مرور من 6 أحرف فأكثر');return}if(p!==$('#uC').value){toast('كلمتا المرور غير متطابقتين');return}const k=await mkUser(n,p);DB.users=[k.user];ME=n;aud('تفعيل كلمة المرور');if(save())showRec(k.rec,()=>go('settings'))}
+async function offPw(){const u=DB.users[0];if(await pwh($('#uO').value,u.salt)!==u.h){toast('اكتب كلمة المرور الحالية أولاً');return}DB.users=[];ME='';aud('إلغاء كلمة المرور');if(save()){toast('أُلغيت كلمة المرور. سيفتح البرنامج مباشرة',4000);go('settings')}}
 async function savePw(){const u=DB.users[0],n=$('#uU').value.trim(),p=$('#uN').value;if(!u||await pwh($('#uO').value,u.salt)!==u.h){toast('كلمة المرور الحالية غير صحيحة');return}if(!n||p.length<6){toast('أدخل اسم المستخدم وكلمة مرور من 6 أحرف فأكثر');return}
  const k=await mkUser(n,p);DB.users[0]=k.user;ME=n;aud('تغيير كلمة المرور');if(save()){showRec(k.rec,()=>go('settings'))}}
 /* ---------- الإشعارات والمشاركة ---------- */
 async function askNotif(){if(!('Notification'in window)){toast('هذا المتصفح لا يدعم الإشعارات');return}const p=await Notification.requestPermission();toast(p==='granted'?'فُعّلت الإشعارات':'لم يسمح المتصفح بالإشعارات',3500)}
 function notif(){try{if(!('Notification'in window)||Notification.permission!=='granted')return;const k=todayStr(),old=LS.get('ntf',{});const seen=old.d===k?old.s:[];allAlerts().filter(a=>a.l==='r').forEach(a=>{const id=a.f.id+a.t;if(seen.includes(id))return;seen.push(id);new Notification(a.t+' — '+a.f.name,{body:a.m,lang:'ar',dir:'rtl'})});LS.set('ntf',{d:k,s:seen})}catch(e){}}
 const waNo=t=>{let d=String(t||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'').replace(/^00/,'');if(/^07\d{9}$/.test(d))d='964'+d.slice(1);return/^\d{10,15}$/.test(d)?d:''};
-function waField(id){const f=getF(id),A=analyze(f);if(!A)return;const v=advice(A),al=fieldAlerts(f),t=[`دقّة للرصد الحراري — ${f.name}`,todayStr(),`التوصية: ${v.big}`,v.ok&&A.perIrr?`الكمية: ${fmt(A.perIrrL/1000,0)} م³ لكل دونم`:'',v.sub,...al.map(a=>`• ${a.t}: ${a.m}`)].filter(Boolean).join('\n');window.open('https://wa.me/'+waNo(f.tel)+'?text='+encodeURIComponent(t),'_blank')}
+function waField(id){const f=getF(id),A=analyze(f);if(!A)return;const v=advice(A),al=fieldAlerts(f),t=[`دقّة للرصد الحراري — ${f.name}`,todayStr(),`التوصية: ${v.big}`,v.ok&&A.perIrr?`الكمية: ${fmt(A.perIrrL/1000,0)} م³ لكل دونم`:'',v.sub,...(A.gd&&v.go!=='ask'?gLines(A):[]),...al.map(a=>`• ${a.t}: ${a.m}`)].filter(Boolean).join('\n');window.open('https://wa.me/'+waNo(f.tel)+'?text='+encodeURIComponent(t),'_blank')}
 function irrIcs(id){const f=getF(id),A=analyze(f);if(!A||A.due==null)return;const d=todayStr(A.due).replace(/-/g,''),e=s=>String(s).replace(/\\/g,'\\\\').replace(/([,;])/g,'\\$1').replace(/\r?\n/g,'\\n'),st=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
  download(['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//BYTE//Diqqa Rasd//AR','BEGIN:VEVENT','UID:'+f.id+'-'+d+'@diqqa-rasd','DTSTAMP:'+st,'DTSTART:'+d+'T060000','DTEND:'+d+'T070000','SUMMARY:'+e('سقي '+f.name),'DESCRIPTION:'+e(`الكمية ${fmt(A.perIrrL/1000,0)} م³ لكل دونم. الموعد تقديري، راجع البرنامج قبل السقي.`),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+e('سقي '+f.name),'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n'),'سقي-'+d+'.ics','text/calendar')}
 /* ---------- التثبيت على الشاشة الرئيسية ---------- */
@@ -1578,17 +1591,76 @@ let INST=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST
 const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 async function install(){if(INST){INST.prompt();await INST.userChoice;INST=null;return}const i=/iphone|ipad/i.test(navigator.userAgent);modal(`<h2>إضافة إلى الشاشة الرئيسية</h2><p style="line-height:2">${location.protocol==='file:'?'تعمل هذه الميزة عند فتح البرنامج من رابطه الرسمي، لا من ملف.':i?'افتح الرابط في Safari، ثم اضغط زر المشاركة واختر «إضافة إلى الشاشة الرئيسية».':'افتح قائمة المتصفح (⋮)، ثم اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».'}</p><div class="row" style="margin-top:14px"><button class="btn" onclick="this.closest('.modal-bg').remove()">حسناً</button></div>`)}
 if(location.protocol==='https:'||location.hostname==='localhost'){for(const[r,h]of[['manifest','manifest.webmanifest'],['apple-touch-icon','icon-180.png'],['icon','icon-192.png']]){const l=document.createElement('link');l.rel=r;l.href=h;document.head.appendChild(l)}navigator.serviceWorker?.register('sw.js').catch(()=>{})}
+/* ---------- الحديقة المنزلية ---------- */
+// d: قطر الظل بالمتر للصغيرة والمتوسطة والكبيرة · kc و z و p: من FAO-56
+const GSP={palm:{n:'نخلة',pl:'النخيل',kc:.95,z:1.5,p:.5,d:[2,4,6]},citrus:{n:'شجرة حمضيات',pl:'الحمضيات',kc:.7,z:1,p:.5,d:[1,2,3]},other:{n:'شجرة أخرى',pl:'الأشجار الأخرى',kc:.85,z:1,p:.5,d:[1,2.5,4]}},GSZ=['صغيرة','متوسطة','كبيرة'],GRT=[.5,.75,1],GCROP='حديقة منزلية',GMAX=30,GEFF=.8;
+const isG=f=>f?.kind==='garden',disc=d=>Math.PI*d*d/4;
+function gItems(f){const g=f.gd||{},o=[];for(const k in GSP)GSZ.forEach((s,i)=>{const c=+g[k]?.[i]||0,t=GSP[k];if(c>0)o.push({k,cnt:c,name:`${t.n} ${s}`,m2:disc(t.d[i]),kc:t.kc,z:t.z*GRT[i],p:t.p,small:i===0})});if(+g.lawn>0)o.push({k:'lawn',cnt:1,name:'العشب (الثيّل)',m2:+g.lawn,kc:.85,z:.3,p:.5});return o}
+const gArea=f=>gItems(f).reduce((s,x)=>s+x.m2*x.cnt,0);
+const lit=l=>l>=100?Math.round(l/10)*10:Math.max(1,Math.round(l)),mins=m=>m<59.5?(k=>k===1?'دقيقة واحدة':k===2?'دقيقتين':k<=10?k+' دقائق':k+' دقيقة')(Math.max(1,Math.round(m))):hrs(m/60);
+function gardenCalc(f,w){const t=todayStr(),past=w.filter(x=>x.d<t),fut=w.filter(x=>x.d>=t),eff=r=>r>2?r*.75:0;if(fut.length<3)return{items:[],known:false,due:null,v:{go:'ask',big:'حدّث البيانات أولاً',sub:'توقعات الطقس المحفوظة قديمة أو ناقصة.'}};
+ const items=gItems(f).map(it=>{const taw=soilOf(f)*it.z,e=x=>(x.et0||0)*it.kc,raw=x=>Math.min(GMAX,taw*Math.min(.8,Math.max(.1,it.p+.04*(5-e(x)))));
+  const L=(f.log||[]).filter(x=>x.d<=t&&x.part&&(!x.g||x.g===it.k)&&w[0]&&x.d>=w[0].d).sort((a,b)=>a.d<b.d?-1:1),last=L[L.length-1],by={};L.forEach(x=>(by[x.d]=by[x.d]||[]).push(x.part));
+  const known=!!last&&ageD(last.d)<=45,wet=(v,d)=>(by[d]||[]).reduce((a,p)=>a*(1-p),v);let dr=null,due=null,wait=null,need=raw(fut[0]);
+  if(known){dr=GMAX;for(const x of past)if(x.d>=L[0].d)dr=Math.min(taw,Math.max(0,wet(dr,x.d)-eff(x.rain||0))+e(x));dr=wet(dr,t);let q=dr;
+   for(let i=0;i<fut.length;i++){if(q>=raw(fut[i])-.01&&!(wait&&i<=wait.j)){let j=-1,mm=0;for(let k=i;k<Math.min(fut.length,i+3);k++){const r=eff(fut[k].rain||0);mm+=r;if(r>=4&&j<0)j=k}if(!wait&&mm>=7.5&&j>=0&&q<=GMAX*1.5)wait={i,j};else{due=i;need=Math.min(q,GMAX);break}}q=Math.max(0,q-eff(fut[i].rain||0))+e(fut[i])}}
+  const l=need*it.m2/GEFF;return{...it,known,due,wait,l,min:f.tap?l/f.tap:null}});
+ const known=items.length>0&&items.every(x=>x.known),now=items.filter(x=>x.due===0),dues=items.map(x=>x.due).filter(x=>x!=null),due=dues.length?Math.min(...dues):null,wt=items.filter(x=>x.wait&&x.wait.i<=1);
+ const names=a=>[...new Set(a.map(x=>x.k==='lawn'?'العشب':GSP[x.k].pl))].join(' و');let v;
+ if(!items.length)v={go:'ask',big:'أضف أشجار حديقتك',sub:'اكتب عدد الأشجار وحجمها ليُحسب الماء.'};
+ else if(now.length)v={go:'yes',big:'اسقِ اليوم',sub:now.length===items.length?'كل الحديقة تحتاج إلى الماء.':`يحتاج إلى الماء اليوم: ${names(now)}.`};
+ else if(!known)v={go:'ask',big:'متى سقيت آخر مرة؟',sub:'سجّلها لنخبرك بموعد السقية القادمة وكميتها.'};
+ else if(wt.length)v={go:'wait',big:'أجّل السقي — مطر متوقع',sub:`يُتوقع مطر ${arDay(fut[wt[0].wait.j].d)}. إذا لم يهطل، فاسقِ من دون تأخير.`};
+ else if(due!=null)v={go:'no',big:'لا تسقِ اليوم',sub:`السقية القادمة ${due===1?'غداً':'بعد '+nDays(due)}، ${arDay(todayStr(due))}: ${names(items.filter(x=>x.due===due))}.`};
+ else v={go:'no',big:`لا حاجة للسقي خلال ${nDays(fut.length)}`,sub:'رطوبة التربة تكفي بحسب آخر سقية والطقس المتوقع. راجع البرنامج مرة كل أسبوع.'};
+ return{items,known,due,v,now}}
+function gLines(A){return A.gd.items.map(x=>`${x.name}${x.cnt>1?' (كل واحدة)':''}: ${lit(x.l)} لتر${x.min?`، نحو ${mins(x.min)}`:''}`)}
+function gardenPage(f){const A=analyze(f),v=A?advice(A):{go:'ask',big:'لم تُجلب البيانات بعد',sub:'اضغط «تحديث» والإنترنت متصل.'},I=A?.gd?.items||[],show=v.go==='yes'?A.gd.now:I,al=A?fieldAlerts(f):[],L=(f.log||[]).slice().sort((a,b)=>a.d<b.d?1:-1);
+ $('#main').innerHTML=`<div class="fw">${DB.fields.length>1?`<div class="chips">${DB.fields.map(x=>`<button class="${x.id===f.id?'on':''}" onclick="curField='${x.id}';go('farm')">${esc(x.name)}</button>`).join('')}</div>`:`<h1 style="font-size:22px;font-weight:900;margin-bottom:10px">${esc(f.name)}</h1>`}
+ ${A?.C.wAt&&A.C.wAt!==todayStr()?`<div class="alert y"><div><b>تُعرض آخر بيانات محفوظة: ${arDay(A.C.wAt)}</b><div>${navigator.onLine===false?'لا يوجد اتصال بالإنترنت.':'اضغط «تحديث» للحصول على بيانات اليوم.'}</div></div></div>`:''}
+ <div class="verd v-${v.go}"><h2>${v.big}</h2><p>${v.sub}</p></div>
+ ${I.length?`<button class="btn fbtn" onclick="didGarden('${f.id}')">✓ سجّل سقية</button><div class="card"><h3>${v.go==='yes'?'كمية اليوم':'الكمية عند السقية'}</h3>${show.map(x=>`<div class="frow"><span>${x.name}${x.cnt>1?`<small style="display:block">العدد ${x.cnt}، والكمية لكل واحدة</small>`:''}</span><b style="text-align:left">${lit(x.l)} لتر${x.min?`<small style="display:block;color:#55585f">${mins(x.min)}</small>`:''}${x.known&&x.due!==0?`<small style="display:block;color:#55585f">${x.due!=null?'بعد '+nDays(x.due):'أكثر من 10 أيام'}</small>`:''}</b></div>`).join('')}${!f.tap?`<div class="frow"><span>لمعرفة دقائق فتح الماء</span><button class="btn sm" onclick="setTap('${f.id}')">قِس تدفق الماء</button></div>`:`<div class="frow"><span>تدفق الماء</span><button class="btn sm sec" onclick="setTap('${f.id}')">${fmt(f.tap,0)} لتر/دقيقة — تغيير</button></div>`}
+ ${I.some(x=>x.small)?'<div class="src">الشتلات المزروعة حديثاً تحتاج في أسابيعها الأولى إلى سقي أقل كمية وأكثر تكراراً من المذكور.</div>':''}</div>`:''}
+ ${al.map(a=>`<div class="alert ${a.l}" style="font-size:15px"><div><b>${esc(a.t)}</b><div>${esc(a.m)}</div></div></div>`).join('')}
+ <div class="card"><h3>آخر السقيات</h3>${L.length?L.slice(0,8).map(x=>`<div class="frow"><span>${arDay(x.d)}<small style="display:block">${x.g?(x.g==='lawn'?'العشب':GSP[x.g].pl):'الحديقة كلها'}${x.part===.5?' — نصف سقية':''}</small></span><button class="btn sm sec" onclick="delIrr('${f.id}','${x.id}')">حذف</button></div>`).join(''):'<div class="mut">لا توجد سقيات مسجّلة.</div>'}</div>
+ <div class="row"><button class="btn sec" style="flex:1;justify-content:center" onclick="farmRef(this)">⟳ تحديث</button><button class="btn wa" style="flex:1;justify-content:center" onclick="waField('${f.id}')">واتساب</button><button class="btn sec" style="flex:1;justify-content:center" onclick="gardenForm(getF('${f.id}'))">تعديل</button></div>
+ <div style="height:14px"></div>${topBars()}<div class="mut" style="text-align:center;margin-top:8px">الأرقام تقديرية من الطقس ونوع التربة، ولا تُستعمل فيها صور الأقمار. افحص رطوبة التربة قبل السقي.<br>${FREE}</div></div>`}
+function gardenForm(f){f=f||{};const nw=!f.id,g=f.gd||{},ci=Object.keys(CITIES),loc=f.pts?centroid(f.pts):null;let pos=loc;
+ const m=modal(`<h2>${nw?'حديقة منزلية جديدة':'تعديل الحديقة'}</h2><div class="frm"><div><label>اسم الحديقة</label><input id="gN" value="${esc(f.name||'حديقة المنزل')}"></div><div><label>المدينة</label><select id="gC">${loc?'<option value="">الموقع المحفوظ</option>':''}${ci.map(c=>`<option>${c}</option>`).join('')}</select></div><div><label>أو موقعك بدقة</label><button class="btn sec" id="gL" type="button">تحديد موقعي</button></div><div><label>نوع التربة</label><select id="gS"><option value="">غير محدد (تُحسب مزيجية)</option>${Object.keys(SOILS).map(c=>`<option ${c===f.soil?'selected':''}>${c}</option>`).join('')}</select></div></div>
+ ${Object.keys(GSP).map(k=>`<div style="margin-top:14px"><b>${GSP[k].pl}</b> <span class="mut">(العدد)</span><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:5px">${GSZ.map((s,i)=>`<div><label>${s} (ظل ${GSP[k].d[i]} م)</label><input type="number" min="0" step="1" id="g_${k}_${i}" value="${g[k]?.[i]||''}" placeholder="0"></div>`).join('')}</div></div>`).join('')}
+ <div style="margin-top:14px"><label>مساحة العشب (الثيّل) بالمتر المربع</label><input type="number" min="0" step="any" id="gW" value="${g.lawn||''}" placeholder="0"></div><div class="mut" style="margin-top:6px">«الظل» هو عرض الشجرة من طرف إلى طرف.</div>
+ <div class="row" style="margin-top:16px"><button class="btn" id="yY">${nw?'حفظ وحساب السقي':'حفظ'}</button><button class="btn sec" onclick="this.closest('.modal-bg').remove()">إلغاء</button></div>`);
+ m.querySelector('#gC').onchange=()=>{pos=null;m.querySelector('#gL').textContent='تحديد موقعي'};
+ m.querySelector('#gL').onclick=()=>{if(!navigator.geolocation){toast('هذا الجهاز لا يدعم تحديد الموقع. اختر المدينة');return}m.querySelector('#gL').textContent='جارٍ التحديد…';navigator.geolocation.getCurrentPosition(p=>{pos=[p.coords.latitude,p.coords.longitude];m.querySelector('#gL').textContent='✓ حُدّد الموقع'},()=>{m.querySelector('#gL').textContent='تحديد موقعي';toast('تعذّر تحديد الموقع. اختر المدينة')},{timeout:15000})};
+ m.querySelector('#yY').onclick=async()=>{const q=s=>m.querySelector(s),gd={lawn:Math.max(0,parseFloat(q('#gW').value)||0)};for(const k in GSP)gd[k]=[0,1,2].map(i=>Math.max(0,Math.round(+q(`#g_${k}_${i}`).value||0)));
+  if(!gItems({gd}).length){toast('أدخل عدد الأشجار أو مساحة العشب');return}const n=q('#gN').value.trim();if(!n){toast('أدخل اسم الحديقة');return}
+  const p=pos||CITIES[q('#gC').value]||loc,e=1e-4,mv=!loc||Math.abs(p[0]-loc[0])>.01||Math.abs(p[1]-loc[1])>.01;
+  Object.assign(f,{kind:'garden',name:n,crop:GCROP,irr:'سيح',soil:q('#gS').value,gd,pts:[[p[0]-e,p[1]-e],[p[0]-e,p[1]+e],[p[0]+e,p[1]+e],[p[0]+e,p[1]-e]]});f.area=gArea(f);
+  if(nw){f.id=uid();f.created=todayStr();f.owner='';f.tel='';DB.fields.push(f)}else if(mv&&DB.cache[f.id]){DB.cache[f.id].wT=DB.cache[f.id].pT=0}touch(f,nw?'إضافة حديقة':'تعديل الحديقة');if(!save()&&nw){DB.fields=DB.fields.filter(x=>x!==f);return}
+  m.remove();curField=f.id;go('farm');if(nw||mv){toast('جارٍ جلب الطقس…',6000);const r=(await refreshField(f)).filter(x=>x.l==='r');if(cur==='farm')go('farm');toast(r.length?r[0].t+': '+r[0].m:'جاهز')}}}
+function setTap(id){const f=getF(id),m=modal(`<h2>قياس تدفق الماء</h2><p class="mut" style="margin-bottom:10px">املأ سطلاً معروف السعة من الأنبوب، واحسب الزمن بالثواني.</p><div class="frm"><div><label>سعة السطل (لتر)</label><input type="number" min="0" step="any" id="qB" value="10"></div><div><label>زمن الملء (ثانية)</label><input type="number" min="0" step="any" id="qT"></div></div><div class="row" style="margin-top:14px"><button class="btn" id="yY">حفظ</button></div>`);m.querySelector('#yY').onclick=()=>{const b=+m.querySelector('#qB').value,t=+m.querySelector('#qT').value;if(!(b>0&&t>0)){toast('أدخل السعة والزمن');return}f.tap=+(b/t*60).toFixed(1);touch(f,'تدفق الماء '+f.tap+' لتر/دقيقة');save();m.remove();go('farm')}}
+function didGarden(id){const f=getF(id),ks=[...new Set(gItems(f).map(x=>x.k))],m=modal(`<h2>تسجيل سقية</h2><label>متى سقيت؟</label><input type="date" id="wD" value="${todayStr()}" max="${todayStr()}"><div style="height:14px"></div><button class="btn grn fbtn" data-g="">سقيت الحديقة كلها</button>${ks.length>1?ks.map(k=>`<button class="btn sec fbtn" data-g="${k}">${k==='lawn'?'العشب':GSP[k].pl} فقط</button>`).join(''):''}<button class="btn sec fbtn" data-g="" data-h="1">سقية خفيفة للحديقة كلها (النصف)</button>`);
+ m.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const d=m.querySelector('#wD').value,g=b.dataset.g||undefined,part=b.dataset.h?.5:1;if(!d||d>todayStr()){toast('اختر تاريخاً صحيحاً');return}if((f.log||[]).some(x=>x.d===d&&(!x.g||x.g===g))){toast('سُجّلت سقية في هذا اليوم');return}f.log=[...(f.log||[]),{id:uid(),d,m3:null,h:null,part,g}];touch(f,'سقية الحديقة '+d);if(save())toast('سُجّلت السقية');m.remove();go('farm')})}
+function addPlace(){const m=modal(`<h2>ماذا تريد أن تضيف؟</h2><button class="btn fbtn" id="aF">حقل أو بستان — أرسمه على الخريطة</button><button class="btn grn fbtn" id="aG">حديقة منزلية — من دون رسم</button><button class="btn sec" onclick="this.closest('.modal-bg').remove()">إلغاء</button>`);m.querySelector('#aF').onclick=()=>{m.remove();go('map','draw')};m.querySelector('#aG').onclick=()=>{m.remove();gardenForm()}}
+function gardenReport(f,A){const v=advice(A);reportShell('تقرير سقي الحديقة — '+f.name,`<h2>التوصية</h2><p><b>${v.big}</b>. ${v.sub}</p><h2>الكميات</h2><table><tr><th>النوع</th><th>العدد</th><th>الكمية لكل واحدة</th><th>زمن فتح الماء</th><th>الموعد</th></tr>${A.gd.items.map(x=>`<tr><td>${x.name}</td><td>${x.k==='lawn'?fmt(x.m2,0)+' م²':x.cnt}</td><td>${lit(x.l)} لتر</td><td>${x.min?mins(x.min):'—'}</td><td>${!x.known?'سجّل آخر سقية':x.due===0?'اليوم':x.due!=null?arDay(todayStr(x.due)):'أكثر من 10 أيام'}</td></tr>`).join('')}</table><p>التربة: ${esc(f.soil||'مزيجية (افتراضي)')}. الأرقام تقديرية من الطقس ونوع التربة، ولا تُستعمل فيها صور الأقمار.</p>`)}
+/* ---------- أشجار البساتين: العدد والعمر ---------- */
+// تعديل Kc بحسب نسبة تغطية الظل للأرض (FAO-56، المعادلة 98)
+const TREES={'نخيل':{d:[2,4,6],h:[1.5,5,9]},'حمضيات':{d:[1.5,3,4.5],h:[1,2,3.5]},'بستان مختلط':{d:[1.5,3.5,5],h:[1.5,3,5]}};
+function treeKc(f,kc){const t=TREES[f.crop],i=+f.ta;if(!t||!(f.tn>0)||!(i>=0&&i<=2)||!f.area)return kc;const fc=Math.min(1,f.tn*disc(t.d[i])/f.area);return .15+(kc-.15)*Math.min(1,2*fc,Math.pow(fc,1/(1+t.h[i])))}
+const treeRoot=f=>TREES[f.crop]&&f.tn>0?GRT[+f.ta]||1:1;
+const perTree=(f,A)=>TREES[f.crop]&&f.tn>0&&A.perIrrField>0?A.perIrrField/f.tn:null;
+
 /* ---------- شاشة الفلاح ---------- */
 const startPage=()=>{const m=DB.settings.first;return m==='farm'||(m!=='pro'&&innerWidth<=800)?'farm':'dash'};
 const hrs=h=>{const t=Math.round(h*60/5)*5,a=Math.floor(t/60),b=t%60,H=a===1?'ساعة':a===2?'ساعتين':a<=10?a+' ساعات':a+' ساعة';return a?H+(b?` و${b} دقيقة`:''):b+' دقيقة'};
-function farm(){const f=ensureCur();if(!f){$('#main').innerHTML=`<div class="fw"><div class="verd v-ask"><h2>أهلاً بك</h2><p>ارسم حقلك على الخريطة ليخبرك البرنامج: هل تسقي اليوم أم لا، وكم.</p></div><button class="btn fbtn" onclick="go('map','draw')">＋ أضف حقلي</button><div class="mut" style="text-align:center">${FREE}</div></div>`;return}
+function farm(){const f=ensureCur();if(isG(f))return gardenPage(f);if(!f){$('#main').innerHTML=`<div class="fw"><div class="verd v-ask"><h2>أهلاً بك</h2><p>أضف حقلك أو حديقتك ليخبرك البرنامج: هل تسقي اليوم أم لا، وكم.</p></div><button class="btn fbtn" onclick="go('map','draw')">＋ أضف حقلي أو بستاني</button><button class="btn grn fbtn" onclick="gardenForm()">＋ أضف حديقة منزلي</button><div class="mut" style="text-align:center">${FREE}</div></div>`;return}
  const A=analyze(f),v=A?advice(A):{go:'ask',big:'لم تُجلب البيانات بعد',sub:'اضغط «تحديث» والإنترنت متصل.'},noLog=A&&A.active&&!A.known&&!A.noFc&&!A.germ;
  let big=v.big,sub=v.sub,go_=v.go,showQ=v.ok&&A.perIrr>0;if(noLog&&go_!=='wait'&&!A.rot){go_='ask';big='متى سقيت آخر مرة؟';sub='سجّلها لنخبرك بموعد السقية القادمة وكميتها.';showQ=false}else if(go_==='no'&&A?.known&&A.due>0&&!A.rot){big='لا تسقِ اليوم';sub='السقية القادمة '+(A.due===1?'غداً':'بعد '+nDays(A.due))+'، '+arDay(todayStr(A.due))+'.'}
  const m3=A?A.perIrrField/1000:0,when=go_==='yes'?'':go_==='wait'?'إذا لم يهطل المطر: ':'في السقية القادمة: ';
- const al=A?fieldAlerts(f).filter(a=>/حر|صقيع|مطر متوقع|ملوحة|جوفية|حصاد|موعد/.test(a.t)&&!/سقي|رية/.test(a.t)):[];
+ const al=A?fieldAlerts(f).filter(a=>/حر|صقيع|فوق ماء|مطر متوقع|ملوحة|جوفية|حصاد|موعد/.test(a.t)&&!/سقي|رية/.test(a.t)):[];
  const old=A?.C.wAt&&A.C.wAt!==todayStr();
  $('#main').innerHTML=`<div class="fw">${old?`<div class="alert y"><div><b>تُعرض آخر بيانات محفوظة: ${arDay(A.C.wAt)}</b><div>${navigator.onLine===false?'لا يوجد اتصال بالإنترنت.':'اضغط «تحديث» للحصول على بيانات اليوم.'}</div></div></div>`:''}${DB.fields.length>1?`<div class="chips">${DB.fields.map(x=>`<button class="${x.id===f.id?'on':''}" onclick="curField='${x.id}';go('farm')">${esc(x.name)}</button>`).join('')}</div>`:`<h1 style="font-size:22px;font-weight:900;margin-bottom:10px">${esc(f.name)} <span class="mut" style="font-size:15px">${esc(f.crop)} · ${fmt(dunam(f.area),0)} دونم</span></h1>`}
- <div class="verd v-${go_}"><h2>${big}</h2><p>${sub}</p>${showQ?`<div class="q">${when}${f.flow?`شغّل المضخة<b>${hrs(m3/f.flow)}</b>`:`كمية الماء<b>${fmt(m3/dunam(A.area),0)} م³ لكل دونم</b>`}<span style="font-size:14px">${f.flow?`${fmt(m3,0)} م³ للحقل كله`:`${fmt(m3,0)} م³ للحقل كله`}</span></div>`:''}</div>
+ <div class="verd v-${go_}"><h2>${big}</h2><p>${sub}</p>${showQ?`<div class="q">${when}${f.flow?`شغّل المضخة<b>${hrs(m3/f.flow)}</b>`:`كمية الماء<b>${fmt(m3/dunam(A.area),0)} م³ لكل دونم</b>`}<span style="font-size:14px">${fmt(m3,0)} م³ ${TREES[f.crop]?'للبستان كله':'للحقل كله'}${perTree(f,A)?` · نصيب الشجرة ${lit(perTree(f,A))} لتر`:''}</span></div>`:''}</div>
  ${A&&A.active?`<button class="btn fbtn" onclick="didIrr('${f.id}')">✓ سجّل سقية</button>`:''}${A&&A.st==='over'?`<button class="btn grn fbtn" onclick="harvest('${f.id}')">تم الحصاد</button><button class="btn sec fbtn" onclick="stillOn('${f.id}')">المحصول ما زال قائماً</button>`:''}${A&&!A.active&&A.st!=='over'?`<button class="btn fbtn" onclick="newSeason('${f.id}')">＋ موسم جديد</button>`:''}
  ${al.map(a=>`<div class="alert ${a.l}" style="font-size:15px"><div><b>${esc(a.t)}</b><div>${esc(a.m)}</div></div></div>`).join('')}
  <div class="card">${A?`<div class="frow"><span>آخر سقية</span><b>${A.lastIr?agoTxt(ageD(A.lastIr.d)):'غير مسجّلة'}</b></div>${A.rot&&!A.rot.past?`<div class="frow"><span>حصة الماء القادمة</span><b>${A.rot.s1===0?'اليوم':arDay(todayStr(A.rot.s1))}</b></div>`:''}<div class="frow"><span>حالة الحقل</span><b><span class="pill ${lvlTxt[A.level][1]}" style="font-size:14px">${{g:'جيدة',y:'يحتاج متابعة',r:'عطشان',n:'غير مزروع',u:'غير معروفة'}[A.level]}</span></b></div>${A.fut[0]&&!A.noFc?`<div class="frow"><span>حرارة اليوم</span><b>${fmt(A.fut[0].tmax,0)}°م</b></div>`:''}`:''}
@@ -1630,7 +1702,7 @@ function enterApp(){const l=$('#login');l.style.transition='opacity .4s';l.style
 function logout(){aud('تسجيل خروج');save();location.reload()}
 document.querySelectorAll('[data-dql]').forEach(e=>e.outerHTML=dql(+e.dataset.dql));
 const _boot=boot().catch(e=>{console.error(e);BOOTMSG='تعذّر تجهيز البيانات: '+e.message});
-setTimeout(async()=>{await _boot;$('#splash').remove();showLogin()},2600);
+setTimeout(async()=>{await _boot;if(DB.users.length){$('#splash').remove();showLogin()}else{const s=$('#splash');s.style.transition='opacity .4s';s.style.opacity=0;setTimeout(()=>s.remove(),400);enterApp()}},2600);
 </script>
 </body>
 </html>
