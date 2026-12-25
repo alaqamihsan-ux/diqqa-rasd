@@ -817,8 +817,9 @@ body{height:100dvh}#app{height:100dvh}
 #login{background:var(--bg)}#login::before{display:none}
 .lg-strip{background:var(--ch);width:100%;height:132px;border-bottom:4px solid var(--or);transform:none;gap:16px;overflow:hidden;color:#fff;box-shadow:0 14px 40px rgba(46,47,52,.3)}
 .lg-strip.boxed{width:min(350px,94vw);height:min(var(--lh,430px),96dvh);border-radius:26px;gap:8px;padding:24px 0 18px;overflow-y:auto;scrollbar-width:none}.lg-strip.boxed::-webkit-scrollbar{display:none}.lg-strip.boxed>*{flex-shrink:0}.lg-form{width:min(294px,80vw)}
-@media(max-height:640px){.lg-strip.boxed{padding:12px 0 10px;gap:3px}.lg-strip.boxed>svg{width:46px!important;height:46px!important}.lg-strip.boxed .tx b{font-size:22px!important;line-height:28px!important}.lg-strip.boxed .lg-form{gap:6px;margin-top:2px}.lg-strip .lg-form input,.lg-strip .lg-form button{padding:7px 14px}.lg-strip .lg-form a{padding:2px}.free{padding-top:5px!important}}
-.lg-strip .tx{white-space:nowrap}.lg-strip.boxed .tx{text-align:center}.lg-strip.boxed .tx b{font-size:28px;line-height:38px}.lg-strip.boxed .tx span b{font-size:13px}
+@media(max-height:640px){.lg-strip.boxed{padding:12px 0 10px;gap:3px}.lg-strip.boxed>svg{width:46px!important;height:46px!important}.lg-strip.boxed .tx>b{font-size:22px;line-height:28px}.lg-strip.boxed .lg-form{gap:6px;margin-top:2px}.lg-strip .lg-form input,.lg-strip .lg-form button{padding:7px 14px}.lg-strip .lg-form a{padding:2px}.free{padding-top:5px!important}}
+.lg-strip .tx{white-space:nowrap}.lg-strip.boxed .tx{text-align:center}.lg-strip.boxed .tx b{font-size:28px;line-height:38px}.lg-strip.boxed .tx span b{font-size:13px;line-height:inherit}
+@media(max-height:640px){.lg-strip.boxed .tx>b{font-size:22px!important;line-height:28px!important}}
 .lg-form{display:none;margin-top:4px}.lg-strip>svg{transition:width .5s,height .5s}.lg-strip.boxed>svg{width:66px;height:66px}.lg-strip.boxed .lg-form{display:flex}
 .lg-form button{background:var(--or);color:var(--ch)}.lg-form a{color:#D5D7DB;font-size:12.5px;text-align:center;cursor:pointer;text-decoration:underline;text-underline-offset:4px;padding:6px}
 .lg-form .cp{color:#D5D7DB;font-size:12.5px;text-align:center}.lg-err{color:#FFB4A8}
